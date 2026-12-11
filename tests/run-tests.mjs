@@ -268,13 +268,19 @@ test('开荒模板：AGENTS.md 只做路由（≤60 行），目录 / 章程 / w
   }
 })
 
-test('版本号四处一致：脚本 / package.json / SKILL.md / 模板', () => {
+test('版本号五处一致：脚本 / package.json / package-lock / SKILL.md / 模板', () => {
   const src = readFileSync(join(SKILL, 'scripts', 'console-check.mjs'), 'utf8')
   const scriptVer = /const KEEL_VERSION = '([^']+)'/.exec(src)?.[1]
   assert.ok(scriptVer, 'console-check.mjs 里找不到 KEEL_VERSION')
 
   const pkg = JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8'))
   assert.equal(pkg.version, scriptVer, 'package.json 版本与脚本不一致')
+
+  // lock 是第五处，而且最容易漏：2.2.1 修过一次「lock 落后」，2.3.0 又漏了。
+  // 漏了不影响运行，只让 npm ci 看到两个版本号，所以人不会主动发现。
+  const lock = JSON.parse(readFileSync(join(REPO, 'package-lock.json'), 'utf8'))
+  assert.equal(lock.version, scriptVer, 'package-lock.json 顶层版本与脚本不一致')
+  assert.equal(lock.packages?.['']?.version, scriptVer, 'package-lock.json packages[""].version 与脚本不一致')
 
   const md = readFileSync(join(SKILL, 'SKILL.md'), 'utf8')
   const fmVer = /^version:\s*(.+)$/m.exec(md)?.[1]?.trim()
