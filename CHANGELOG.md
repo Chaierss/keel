@@ -19,6 +19,8 @@
 - 两个脚本在被 `import` 时只导出函数、不打印不退出（`process.argv[1]` 与自身路径比对后才跑 `main`），测试与宿主适配层可以直接复用。`console-check` 的报错改为打印实际读取的配置目录，`--json` 输出多一个 `consoleDir`——`--root` 指错时能一眼看出是路径问题，而不是项目没装。
 - `references/` 13 篇补齐「相关阅读」互链：每篇末尾指向下一步该读的那篇，避免 agent 读完一篇就停。
 
+- **截图与在线入口随版本更新**：`console.png` 重拍（1088×560 → 1280×680，拍的是带版本号与「设计语言图鉴」入口的演示页）、`social-preview.png` 重做为 1280×640、`architecture.svg` 底部加注脚说明设计语言不走四件套那条链路。README 两份、`console-demo.html`、`docs/launch.md`、`docs/publishing.md`、`CONTRIBUTING.md`、`SECURITY.md`、`templates/AGENTS.md` 同步补上设计语言的入口与去处。
+
 - **发版不再产生产物**：Release 页只留变更说明，不打包、不挂 zip 附件。装技能读的是仓库本身（`npx skills add`），多挂一个压缩包只会让人以为必须下载它。`tools/package-skill.mjs` 保留——往 WorkBuddy / Trae 这类「上传技能」的平台发布时，本地跑一次就够，那是人工动作，不该塞进每次发版。`validate.yml` 也去掉了 `upload-artifact`，CI 产物没人下载。
 - **发版说明改由 `CHANGELOG.md` 生成**：新增 `tools/release-notes.mjs`，按 tag 版本号抽出对应段落，加上安装命令与破坏性变更警示，拼成 Release 正文。`.github/workflows/release.yml` 里替换掉 `--generate-notes`——本仓库全走本地直推、没有 PR，自动生成的正文只有一句 compare 链接，发版页等于空着。CHANGELOG 漏写当前版本时打 warning 并退回自动生成，不卡发版。
 
