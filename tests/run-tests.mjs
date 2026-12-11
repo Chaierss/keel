@@ -666,6 +666,10 @@ test('console-demo.html：不加载任何外部资源（断网双击必须能看
   assert.ok(/data-vis=/.test(html), '演示页缺少对照控件（data-vis）')
   assert.ok(html.includes('真实项目里没有这个开关'), '演示页必须写明对照开关不是产品功能')
   assert.ok(!/data-mode|modeBtn|mode-badge/.test(html), '演示页里不该再有模式角标或切换按钮（2.0 已删除该概念）')
+  // 演示页写版本号，等于每次发版都得重拍 console.png / social-preview.png。
+  // 版本号该在 CHANGELOG 和 frontmatter 里，不该在一张要反复截图的 UI 里。
+  const ver = /四件套演示（\d+\.\d+\.\d+）/.exec(html)
+  assert.ok(!ver, `演示页里出现了版本号「${ver?.[1]}」——发版会逼着重拍两张截图，版本号不写在这里`)
 })
 
 test('可见性边界：references/visibility.md 覆盖三层，且模板里不再有 devMode.ts', () => {
