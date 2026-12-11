@@ -23,6 +23,7 @@ node tests/run-tests.mjs      # 39 个用例，零依赖，几秒
 | 四件套体检逻辑 | `skills/keel/scripts/console-check.mjs` | 只有「机器能确定错了」的才是 error |
 | 漏洞扫描规则 | `skills/keel/scripts/preflight-scan.mjs` 的 `RULES` | 加规则必须同时加反例用例，见下 |
 | 演示页 | `skills/keel/templates/preview/console-demo.html` | 必须单文件、断网可用、不引外部资源（测试会拦） |
+| 设计语言（令牌 / 形态骨架 / 四页版式 / 措辞） | `skills/keel/design/` | `tokens.json` 是真相源，改颜色或字号必须同步改 `styleguide.html`——测试逐条比对色值。新增形态要同时进 `layouts.md` 与 `index.json` |
 | 打包 / 安装工具 | `tools/*.mjs` | 零依赖，只用 `node:` 内置模块 |
 | 测试 | `tests/run-tests.mjs` | 断言规则 id 和退出码，别断言中文措辞 |
 

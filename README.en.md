@@ -25,6 +25,8 @@ Don't write more. Remove the second copy. **No copies, nothing to go stale.**
 
 **See it** → [open the live demo](https://chaierss.github.io/keel/skills/keel/templates/preview/console-demo.html) and compare "full view" with "external view" in the bottom-right corner. That control exists only in the demo; a real project shouldn't have one. Prefer offline? [Download the single file](skills/keel/templates/preview/console-demo.html) and double-click it.
 
+**See the design language** → [open the styleguide](https://chaierss.github.io/keel/skills/keel/design/styleguide.html): 14 semantic colours side by side in light and dark, 6 type steps, skeletons for 11 layout modes, wireframes for the four pages. Also a single file — offline, dark mode included.
+
 **Measure your project** → read-only, it prints what's missing and changes nothing:
 
 ```bash
@@ -82,7 +84,7 @@ The shape of the four pages shouldn't be reinvented per project. `design/` is a 
 
 It carries **no project content** — no rule entries, business terms, table names or permission points. What travels across projects is the language, never the content.
 
-**Start here**: open `design/styleguide.html` double-clicked — zero dependencies, offline, dark mode included. **On the agent side**, it reads one entry from `design/index.json` by scenario and loads only that section, never the whole thing.
+**Start here**: [the online styleguide](https://chaierss.github.io/keel/skills/keel/design/styleguide.html), or double-click `design/styleguide.html` (zero dependencies, offline, dark mode included). **On the agent side**, it reads one entry from `design/index.json` by scenario and loads only that section, never the whole thing.
 
 ## How to use it after installing
 

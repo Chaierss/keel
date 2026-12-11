@@ -25,6 +25,8 @@
 
 **看效果** → [打开在线演示](https://chaierss.github.io/keel/skills/keel/templates/preview/console-demo.html)，右下角对照「完整视角 / 对外视角」。那个开关是演示专用的，真实项目里不该有。想离线看也行：[下载单文件](skills/keel/templates/preview/console-demo.html) 双击即开，断网可用。
 
+**看设计语言** → [打开图鉴](https://chaierss.github.io/keel/skills/keel/design/styleguide.html)：14 个语义色深浅并排、6 档字号、11 种形态的骨架图、四页线框。同样是单文件，可离线、可切深色。
+
 **量项目** → 只读，只告诉你缺什么，一个字节都不改：
 
 ```bash
@@ -91,7 +93,7 @@ npx skills add Chaierss/keel -g
 
 它**不含任何项目内容**——规则条目、业务术语、表名、权限点都不在里面。能跨项目复用的只有语言，不是内容。
 
-**先看**：`design/styleguide.html` 双击即开，零依赖、可离线、可切深色。**agent 侧**从 `design/index.json` 按场景取一条，只读它指向的那一节，不通读。
+**先看**：[在线图鉴](https://chaierss.github.io/keel/skills/keel/design/styleguide.html)，或下载 `design/styleguide.html` 双击即开（零依赖、可离线、可切深色）。**agent 侧**从 `design/index.json` 按场景取一条，只读它指向的那一节，不通读。
 
 ## 装完之后怎么用
 
