@@ -1,6 +1,6 @@
 ---
 name: keel
-version: 2.4.0
+version: 2.5.0
 author: chaierss
 homepage: https://www.chaierss.fun
 repository: https://github.com/Chaierss/keel
@@ -146,11 +146,14 @@ node keel/preflight-scan.mjs --include-dist # 5 产物无密钥、无内部页�
 
 **设计库（`design/`，随包分发，不绑定任何项目）**
 这是「做成什么样」的唯一出处，和 `references/` 的「怎么做」不重复。先读 `index.json`，按 `useWhen` 命中一条，只展开它指向的那一节——不要通读。**不要拷进项目**：它属于技能本体，项目按技能路径引用；拷一份就又是一条会分叉的副本。
-- `index.json` — 20 条索引（令牌 / 语法 / 11 种形态 / 四页 / 措辞 / 图鉴），每条带 `useWhen` 与 `avoid`
-- `tokens.json` — 语义色 14、字号 6 档、间距 11 档、圆角 5 档、布局常量、动效与阴影，深浅双套。规则 V-01/V-02 说「只用令牌」，令牌清单就是它
-- `layouts.md` — 11 种布局形态的骨架图与尺寸（`page-modes.md` 定选哪个，这里定画成什么样）
+- `index.json` — 28 条索引（令牌 / 语法 / 6 种模式 / 11 种骨架 / 四页 / 动词 / 材质 / 措辞 / 图鉴），每条带 `useWhen` 与 `avoid`
+- `tokens.json` — 语义色 15 档（含 on-primary）、字号 6 档、间距 11 档、圆角 5 档、布局常量、对比度实测、五档动效、材质规则，深浅双套。规则 V-01/V-02 说「只用令牌」，令牌清单就是它
+- `patterns.md` — **6 种交互模式**，每个六字段（进入 / 壳层 / 状态 / 出口 / 边界 / 验收）。「这个模块做专注模式」说到这里就够，剩下的契约跟着来
+- `layouts.md` — 11 种骨架的骨架图与尺寸（`page-modes.md` 定选哪个，`patterns.md` 定壳层怎么变，这里定画成什么样）
 - `pages.md` — 四件套四页的信息架构与小屏塌陷
 - `language.md` — 正名四件套、规则标题句式、禁用词表、术语腐化的四个征兆
+- `motion.md` — 五档时长 / 三条缓动 / 十一个动词 / 只动 transform 与 opacity / reduced-motion 降级写在组件层
+- `surfaces.md` — 三层表面 / 边框优先于阴影 / 禁玻璃态与界面渐变 / 输入框不套框
 - `styleguide.html` — 单文件零依赖图鉴，双击即开，深浅可切
 
 **模板（`templates/`，拷进项目根 / 项目 `keel/`）**

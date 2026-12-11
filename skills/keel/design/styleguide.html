@@ -204,11 +204,12 @@
     <a href="#type">字号</a>
     <a href="#space">间距·圆角</a>
     <a href="#layouts">形态骨架</a>
-    <a href="#motion">动效</a>
+    <a href="#patterns">模式</a>
     <a href="#pages">四页版式</a>
+    <a href="#voice">措辞</a>
+    <a href="#motion">动效</a>
     <a href="#surfaces">表面</a>
     <a href="#contrast">对比度</a>
-    <a href="#voice">措辞</a>
   </nav>
   <div class="spacer"></div>
   <button class="tbtn" id="theme">深色</button>
@@ -224,7 +225,8 @@
     <div class="metrics">
       <div class="metric"><div class="n">15</div><div class="l">语义色</div></div>
       <div class="metric"><div class="n">6</div><div class="l">字号档</div></div>
-      <div class="metric"><div class="n">11</div><div class="l">布局形态</div></div>
+      <div class="metric"><div class="n">6</div><div class="l">交互模式</div></div>
+      <div class="metric"><div class="n">11</div><div class="l">布局骨架</div></div>
       <div class="metric"><div class="n">4</div><div class="l">页面版式</div></div>
     </div>
   </div>
@@ -437,9 +439,110 @@
     </div>
   </section>
 
+  <!-- ============ 模式 ============ -->
+  <section id="patterns">
+    <div class="sec-h"><span class="idx">05</span><h2>交互模式</h2><span class="cnt">6 种 · 每个六字段</span></div>
+    <p class="sec-p">骨架回答「长什么样」，模式回答「怎么进、怎么出、状态存哪」。判据只有一句：<b>改变壳层的叫模式，只改变内容区的叫骨架</b>（骨架 11 种在上一节）。说「这个模块做专注模式」等于一次点单——下面这张表就是它附带的全部契约。</p>
+
+    <div class="card" style="margin-top:14px;padding:14px 16px">
+      <div style="font-size:11.5px;color:var(--text-3);margin-bottom:8px">你说 → 等于同时接受了</div>
+      <div class="kv" style="grid-template-columns:160px 1fr;font-size:12px;margin-top:0">
+        <dt style="color:var(--text)"><b>做专注模式</b></dt><dd>导航常驻 232 + 单内容区 + <b>不写任何声明</b>（默认就是它）</dd>
+        <dt style="color:var(--text)"><b>做沉浸模式</b></dt><dd>让出全局导航 + 路由上显式声明 + 左列第一项是可点的返回 + 子页位置进 URL</dd>
+        <dt style="color:var(--text)"><b>放设置中枢</b></dt><dd>账号菜单入口 + 208 设置列 + <code>?tab=</code> 切换 + 高频页不进这一组</dd>
+        <dt style="color:var(--text)"><b>给一条操作条</b></dt><dd>左上下文 / 右三组 + 主操作唯一且最右 + 滚动时 sticky</dd>
+        <dt style="color:var(--text)"><b>改成折叠胶囊</b></dt><dd>一枚竖排按钮 + 336 浮窗 + teleport 到 body + 层级低于组件库弹层</dd>
+        <dt style="color:var(--text)"><b>要批量操作</b></dt><dd>选中才浮出 + 显示选中数与跨页数 + <code>Esc</code> 清空</dd>
+      </div>
+    </div>
+
+    <div class="bones" style="margin-top:12px">
+
+      <div class="bone-card">
+        <div class="bone-h"><b>专注模式</b><span class="en">Focus</span><span class="ratio">默认</span></div>
+        <p style="margin:0 0 4px;font-size:12px;color:var(--text-2)">导航一直在，右侧只做一件事。</p>
+        <dl class="kv">
+          <dt>进入</dt><dd>不需要。<b>不声明任何东西就是它</b>——默认值，不是选项。</dd>
+          <dt>壳层</dt><dd>导航 232 常驻 sticky、自己滚；内容左对齐 max 1080。</dd>
+          <dt>状态</dt><dd>当前模块在 URL 路径里。刷新后导航高亮必须还在。</dd>
+          <dt>出口</dt><dd>不需要——它不是一个「进去」的地方。</dd>
+          <dt>边界</dt><dd>模块内 ≥2 个并列子页 → 走沉浸，不是页内 Tab。编辑器不要塞进常规页。</dd>
+          <dt>验收</dt><dd>遮住内容区，用户仍知道自己在哪个模块。</dd>
+        </dl>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>沉浸模式</b><span class="en">Immersive</span><span class="ratio">显式声明</span></div>
+        <p style="margin:0 0 4px;font-size:12px;color:var(--text-2)">把整屏让给一件事，退路必须显式。</p>
+        <dl class="kv">
+          <dt>进入</dt><dd>路由上显式声明。<b>默认不沉浸</b>：忘声明只是少个特性，忘取消会让整个应用找不到导航。</dd>
+          <dt>壳层</dt><dd>全局导航让位。shell = 壳层渲染 208 模块列；inline = 页面自持左栏。</dd>
+          <dt>状态</dt><dd>shell 的子页进 <code>?tab=</code>；inline 的编辑对象进路径。都要能刷新还原。</dd>
+          <dt>出口</dt><dd>左列<b>顶部第一项是可点的返回，不是标题文字</b>——沉浸态下它是唯一出路。</dd>
+          <dt>边界</dt><dd>不能再嵌沉浸；不要做成全屏弹窗（不可深链、刷新即失）。</dd>
+          <dt>验收</dt><dd><b>把浏览器后退遮住，用户还出得去吗。</b></dd>
+        </dl>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>设置中枢</b><span class="en">Settings Hub</span><span class="ratio">低频才进</span></div>
+        <p style="margin:0 0 4px;font-size:12px;color:var(--text-2)">低频配置集中在一处，整屏承载，但不挂常驻入口。</p>
+        <dl class="kv">
+          <dt>进入</dt><dd>账号菜单里的一项，<b>不占业务一级菜单</b>。</dd>
+          <dt>壳层</dt><dd>导航让位给一条 208 设置列（与 railImmersive 同宽），右侧整屏。</dd>
+          <dt>状态</dt><dd><code>?tab=</code> 选组；<b>深链接仍保留独立路由</b>，两处复用同一批组件不复制实现。</dd>
+          <dt>出口</dt><dd>设置列顶部的标题本身可点回主站。</dd>
+          <dt>边界</dt><dd>高频页不进这一组；容器不挂权限（下沉到每组）；30 个开关 28 个没人改 → 删。</dd>
+          <dt>验收</dt><dd>任意页到任意组 ≤2 次点击；即时生效的项不要给保存按钮。</dd>
+        </dl>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>操作条</b><span class="en">Action Bar</span><span class="ratio">主操作唯一</span></div>
+        <p style="margin:0 0 4px;font-size:12px;color:var(--text-2)">一条操作带：左边说在看什么，右边说能做什么。</p>
+        <dl class="kv">
+          <dt>进入</dt><dd>常驻，不需要触发。页头下方、内容上方，一屏只有一条。</dd>
+          <dt>壳层</dt><dd>一条 sticky 横带，不额外占宽；左上下文，右三组 <code>批量危险 | 工具 | 主操作</code>，组间竖线。</dd>
+          <dt>状态</dt><dd>选中 ≥1 时批量组<b>从隐藏变出现</b>，不是从置灰变可点。</dd>
+          <dt>出口</dt><dd>清空选择即回常态；<code>Esc</code> 是清空快捷键。</dd>
+          <dt>边界</dt><dd>主操作全页唯一、最右、实底。两个实底 = 没有主操作。长列表必须 sticky。</dd>
+          <dt>验收</dt><dd>只看操作条，能说出「选了什么、下一步点哪」。</dd>
+        </dl>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>折叠边栏 + 滑出浮窗</b><span class="en">Rail &amp; Flyout</span><span class="ratio">不挤压主区</span></div>
+        <p style="margin:0 0 4px;font-size:12px;color:var(--text-2)">常驻只留一枚胶囊，内容按需滑出。</p>
+        <dl class="kv">
+          <dt>进入</dt><dd>点贴左缘的竖排胶囊按钮；按钮代替的是整条侧栏，所以常驻。</dd>
+          <dt>壳层</dt><dd>浮窗默认 336（超 420 说明它该是一个页面）；<b>占浮层，不挤压主区</b>。</dd>
+          <dt>状态</dt><dd><code>open</code> 由使用方持有（可受控），不私藏在组件里。</dd>
+          <dt>出口</dt><dd>再点按钮 / <code>Esc</code> / 点外部，三个都要有。</dd>
+          <dt>边界</dt><dd>teleport 到 body + fixed（父级 overflow 会裁它）；位置每次重算；层级低于组件库弹层。</dd>
+          <dt>验收</dt><dd>在 <code>overflow:hidden</code> 里不被裁；缩窗后不跑出视口；浮窗里的下拉展开在它之上。</dd>
+        </dl>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>批量操作条</b><span class="en">Batch Bar</span><span class="ratio">选中才出现</span></div>
+        <p style="margin:0 0 4px;font-size:12px;color:var(--text-2)">没选中时不存在，选中后浮出并说清选了多少。</p>
+        <dl class="kv">
+          <dt>进入</dt><dd>勾选 ≥1 项时浮出。零选中时<b>不存在</b>，不是置灰。</dd>
+          <dt>壳层</dt><dd>与操作条同构，浮在列表头；破坏性操作放最左，竖线与常规组隔开。</dd>
+          <dt>状态</dt><dd>选中集合。跨页要写「已选 N 项（含本页外 M 项）」。</dd>
+          <dt>出口</dt><dd><code>Esc</code> 清空；清空后条<b>消失</b>，不是变成「已选 0 项」。</dd>
+          <dt>边界</dt><dd>破坏性操作要么二次确认（手打资源名），要么 5 秒可撤销。</dd>
+          <dt>验收</dt><dd>勾一项再取消，问「刚才选了几个」——答不上来就是没做对。</dd>
+        </dl>
+      </div>
+
+    </div>
+    <p class="sec-p" style="margin-top:12px">命令面板、就地编辑、乐观更新这类<b>不收进来</b>：它们不改变壳层、不占固定位置、没有出口，属于行为准则而不是模式。写得出来的才算模式，写不出来的留在 <code>references/page-modes.md</code> 的表里——同一个定义写在两个地方，等于有两个定义。</p>
+  </section>
+
   <!-- ============ 四页 ============ -->
   <section id="pages">
-    <div class="sec-h"><span class="idx">05</span><h2>四页版式</h2><span class="cnt">规则 · 组件 · 接口 · Wiki</span></div>
+    <div class="sec-h"><span class="idx">06</span><h2>四页版式</h2><span class="cnt">规则 · 组件 · 接口 · Wiki</span></div>
     <p class="sec-p">四件套是沉浸模式（shell）的四个页面，共用一个外壳：左列 208px，切页用 <code>?tab=</code>，能深链、能刷新保持、能被权限单独拦截。</p>
     <div class="grid g2" style="margin-top:14px">
 
@@ -519,7 +622,7 @@
 
   <!-- ============ 措辞 ============ -->
   <section id="voice">
-    <div class="sec-h"><span class="idx">06</span><h2>措辞</h2><span class="cnt">正名唯一 · 四件套</span></div>
+    <div class="sec-h"><span class="idx">07</span><h2>措辞</h2><span class="cnt">正名唯一 · 四件套</span></div>
     <p class="sec-p">语言的价值在于三个人说出同一个词时，脑子里是同一个骨架。所以每个名词必须四件套齐全，每个规则标题必须是动作，每条 <code>avoid</code> 必须写为什么错。</p>
 
     <div class="grid g2">
@@ -570,7 +673,7 @@
   </section>
 
   <section id="motion">
-    <div class="sec-h"><span class="idx">07</span><h2>动效</h2><span class="cnt">5 档时长 · 3 条缓动 · 11 个动词</span></div>
+    <div class="sec-h"><span class="idx">08</span><h2>动效</h2><span class="cnt">5 档时长 · 3 条缓动 · 11 个动词</span></div>
     <p class="sec-p">只给数字的话，所有人都会写 <code>transition: all .2s</code>——<code>all</code> 不是动词，它只是「什么都变一下」。时长按用途分档：反馈要快要准，整块位移可以慢一点但必须可被打断。</p>
 
     <div class="grid g2">
@@ -615,7 +718,7 @@
   </section>
 
   <section id="surfaces">
-    <div class="sec-h"><span class="idx">08</span><h2>表面与材质</h2><span class="cnt">3 层 · 不用玻璃</span></div>
+    <div class="sec-h"><span class="idx">09</span><h2>表面与材质</h2><span class="cnt">3 层 · 不用玻璃</span></div>
     <p class="sec-p">层级靠「上浮」，不靠「加深」。三层之外还想区分，就加留白与描边——不要造第四层，用户只分辨得出两三层。</p>
 
     <div class="grid g2">
@@ -642,7 +745,7 @@
   </section>
 
   <section id="contrast">
-    <div class="sec-h"><span class="idx">09</span><h2>对比度</h2><span class="cnt">实测值 · AA 4.5</span></div>
+    <div class="sec-h"><span class="idx">10</span><h2>对比度</h2><span class="cnt">实测值 · AA 4.5</span></div>
     <p class="sec-p">品牌色不等于可读色。色块可以低对比——面积大、旁边还有字兜底；正文与链接必须过 4.5:1。所以同一色相常常要两个明度：一个画块，一个写字。<strong>下面的数字是实算的，用例里也实算一遍</strong>——改色不改数，测试会红。</p>
 
     <div class="card">

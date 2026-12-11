@@ -949,8 +949,33 @@ test('design: 图鉴展示的色值与令牌逐条一致', () => {
   }
 })
 
+test('design: 每个模式都有六个契约字段', () => {
+  // 模式层存在的理由：同一个名字不能长出两种行为。「说了做沉浸模式」到底要落地哪几件事，
+  // 必须落成字段，否则它又退化成一句形容。六个字段缺一个就是没写完。
+  const md = readFileSync(join(DESIGN, 'patterns.md'), 'utf8')
+  const sections = md.split(/^## /m).filter((s) => /^[一二三四五六]、/.test(s))
+  assert.equal(sections.length, 6, `模式应为 6 个，实际 ${sections.length} 个`)
+
+  const FIELDS = ['进入', '壳层', '状态', '出口', '边界', '验收']
+  for (const section of sections) {
+    const title = section.split('\n')[0].trim()
+    for (const field of FIELDS) {
+      assert.ok(section.includes(`**${field}**`), `「${title}」缺契约字段：${field}`)
+    }
+  }
+})
+
+test('design: 索引里的 pattern 全部指向 patterns.md', () => {
+  const idx = readJsonFile(join(DESIGN, 'index.json'))
+  const patterns = idx.entries.filter((e) => e.kind === 'pattern')
+  assert.equal(patterns.length, 6, `kind=pattern 的条目应为 6 条，实际 ${patterns.length} 条`)
+  for (const entry of patterns) {
+    assert.equal(entry.ref, 'patterns.md', `${entry.key} 应指向 patterns.md，实际 ${entry.ref}`)
+  }
+})
+
 test('design: 资产齐全且不夹带可执行脚本', () => {
-  for (const file of ['README.md', 'index.json', 'tokens.json', 'language.md', 'layouts.md', 'pages.md', 'motion.md', 'surfaces.md', 'styleguide.html']) {
+  for (const file of ['README.md', 'index.json', 'tokens.json', 'language.md', 'layouts.md', 'pages.md', 'patterns.md', 'motion.md', 'surfaces.md', 'styleguide.html']) {
     assert.ok(existsSync(join(DESIGN, file)), `缺文件：design/${file}`)
   }
   const scripts = readdirSync(DESIGN).filter((f) => /\.(mjs|js|cjs|sh|ps1|bat)$/i.test(f))

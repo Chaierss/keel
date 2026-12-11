@@ -1,11 +1,12 @@
 {
-  "$comment": "设计库索引。agent 不要通读四份文档——按 kind 取一条，只读它 ref 指向的那一节（section）。这也是这套库能装进上下文预算的原因：22 条索引 ≈ 2KB，按需才展开。",
+  "$comment": "设计库索引。agent 不要通读文档——按 kind 取一条，只读它 ref 指向的那一节（section）。这也是这套库能装进上下文预算的原因：28 条索引 ≈ 2.6KB，按需才展开。",
   "version": 1,
   "name": "keel-design",
   "entryPoint": "README.md",
   "kinds": {
     "source": "唯一真相源，可直接转成代码（令牌 → CSS 变量）",
     "grammar": "语言规则：怎么命名、怎么写一条术语或规则",
+    "pattern": "交互模式：进入 / 出口 / 状态 / 壳层 / 边界（改变壳层的才叫模式）",
     "layout": "布局骨架：选型与图纸",
     "page": "四件套某一页的信息架构",
     "motion": "动效：时长、缓动与动词表",
@@ -52,6 +53,72 @@
       "useWhen": "要决定一块内容用哪层底色、要不要阴影或模糊；或排查「看着是两个框」的输入框、autofill 变黄、深色下浮层糊在一起。",
       "avoid": "不要发明第四层表面；不要用 `backdrop-filter`；不要拿渐变当界面背景；不要给静态卡片加阴影。",
       "ref": "surfaces.md"
+    },
+    {
+      "key": "pattern-focus",
+      "kind": "pattern",
+      "name": "专注模式",
+      "english": "Focus Mode",
+      "definition": "导航常驻 232，右侧单一内容区。进入不需要任何声明——不写就是它；没有出口，因为它不是「进去」的地方。",
+      "useWhen": "要确定一个模块的默认形态；或有人提议「这个列表也做成全屏吧」时，用来回答为什么不必。",
+      "avoid": "不要把模块内的并列子页塞进页内 Tab——那该走沉浸模式；不要为了「看起来专业」把普通列表做成沉浸。",
+      "ref": "patterns.md",
+      "section": "一、专注模式 Focus · 默认形态"
+    },
+    {
+      "key": "pattern-immersive",
+      "kind": "pattern",
+      "name": "沉浸模式",
+      "english": "Immersive",
+      "definition": "全局导航让位、模块自持整屏；路由上显式声明，左列第一项是可点的返回，子页位置进 URL。",
+      "useWhen": "要做一个编辑型模块（画布、建模、看板编辑）；或某个模块内已有 ≥2 个并列子页需要各自的直达链接。",
+      "avoid": "不要做成全屏弹窗（不可深链、刷新即失）；不要在沉浸里再嵌沉浸；出口不要只留浏览器后退。",
+      "ref": "patterns.md",
+      "section": "二、沉浸模式 Immersive · 两个变体"
+    },
+    {
+      "key": "pattern-settings",
+      "kind": "pattern",
+      "name": "设置中枢",
+      "english": "Settings Hub",
+      "definition": "低频配置集中在整屏页：账号菜单入口、208 设置列、?tab= 切换、深链接仍保留独立路由、出口是左列标题本身。",
+      "useWhen": "项目要放规则/组件/接口/Wiki 四件套或任意一组低频配置；或有人在常驻导航上一条条加设置项。",
+      "avoid": "不要把高频页（建账号、日常操作）塞进这一组；容器本身不要挂权限；不要给「即时生效」的项配保存按钮。",
+      "ref": "patterns.md",
+      "section": "三、设置中枢 Settings Hub"
+    },
+    {
+      "key": "pattern-action-bar",
+      "kind": "pattern",
+      "name": "操作条",
+      "english": "Action Bar",
+      "definition": "页面顶部一条操作带：左上下文（已选数、筛选摘要），右三组「批量危险 | 工具 | 主操作」，主操作唯一且最右、实底。",
+      "useWhen": "要给一个列表或详情页放操作按钮；或页面上出现了两个实底按钮、按钮随内容滚走。",
+      "avoid": "不要让主操作有两个；不要用置灰代替「选中后才出现」；不要让它随长列表滚出视口。",
+      "ref": "patterns.md",
+      "section": "四、操作条 Action Bar"
+    },
+    {
+      "key": "pattern-rail-flyout",
+      "kind": "pattern",
+      "name": "折叠边栏与滑出浮窗",
+      "english": "Rail & Flyout",
+      "definition": "贴左缘一枚竖排胶囊 + 右侧 336 浮窗；浮窗 teleport 到 body、位置按按钮矩形重算、高度吃满可用区、层级低于组件库弹层。",
+      "useWhen": "要给画布补一条常驻侧栏但不想占宽度；或浮窗在 overflow:hidden 的容器里被裁掉、下拉被自己盖住。",
+      "avoid": "不要把浮窗宽度写过 420（那该是一个页面）；不要一次算完位置就存着；不要同屏开两个 rail。",
+      "ref": "patterns.md",
+      "section": "五、折叠边栏 + 滑出浮窗 Rail & Flyout"
+    },
+    {
+      "key": "pattern-batch-bar",
+      "kind": "pattern",
+      "name": "批量操作条",
+      "english": "Batch Bar",
+      "definition": "勾选 ≥1 项才浮出，显示选中数（跨页要另报本页外数量），破坏性操作在最左并竖线分隔，Esc 清空后消失。",
+      "useWhen": "列表要支持多选批量改；或用户勾完就忘了自己选了几条、把上一页的选择带到了这一页。",
+      "avoid": "不要在零选中时把条置灰摆着；不要只显示当前页选中数；破坏性操作不要既无确认又无撤销。",
+      "ref": "patterns.md",
+      "section": "六、批量操作条 Batch Bar"
     },
     {
       "key": "layout-focus",

@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 import process from 'node:process'
 
 /** 技能版本。改这里必须同步改 package.json / SKILL.md frontmatter，测试会校验三者一致。 */
-const KEEL_VERSION = '2.4.0'
+const KEEL_VERSION = '2.5.0'
 
 const HELP = `keel 体检
   --root <dir>       项目根（默认 cwd）
