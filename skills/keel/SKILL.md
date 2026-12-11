@@ -1,6 +1,6 @@
 ---
 name: keel
-version: 2.3.1
+version: 2.3.2
 author: chaierss
 homepage: https://www.chaierss.fun
 repository: https://github.com/Chaierss/keel
