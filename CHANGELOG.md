@@ -17,7 +17,7 @@
 
 - **两个脚本对「点开头的目录」处理相反，而且都对**：`preflight-scan` 不再整体跳过点目录，改为把 `.github` / `.husky` / `.gitlab` / `.circleci` / `.buildkite` / `.vscode` / `.idea` 补进扫描清单，只跳过 `.git` 对象库——密钥最先露在 workflow 的 token、hooks 里的凭据、IDE 配置里的路径上，漏掉它们等于留盲区。`console-check` 则相反：点目录默认整体跳过，也不给单个点目录开放行口子——每接一个工具就加一条配置，加漏一次就是一次静默漏检，四件套文件本来就该放在正规目录里。**一个怕漏检危险，一个怕把工具配置当源码**，方向相反，判据是同一个：「这里会不会出现项目事实」。
 - 两个脚本在被 `import` 时只导出函数、不打印不退出（`process.argv[1]` 与自身路径比对后才跑 `main`），测试与宿主适配层可以直接复用。`console-check` 的报错改为打印实际读取的配置目录，`--json` 输出多一个 `consoleDir`——`--root` 指错时能一眼看出是路径问题，而不是项目没装。
-- `references/` 12 篇补齐「相关阅读」互链：每篇末尾指向下一步该读的那篇，避免 agent 读完一篇就停。
+- `references/` 13 篇补齐「相关阅读」互链：每篇末尾指向下一步该读的那篇，避免 agent 读完一篇就停。
 
 - **发版不再产生产物**：Release 页只留变更说明，不打包、不挂 zip 附件。装技能读的是仓库本身（`npx skills add`），多挂一个压缩包只会让人以为必须下载它。`tools/package-skill.mjs` 保留——往 WorkBuddy / Trae 这类「上传技能」的平台发布时，本地跑一次就够，那是人工动作，不该塞进每次发版。`validate.yml` 也去掉了 `upload-artifact`，CI 产物没人下载。
 - **发版说明改由 `CHANGELOG.md` 生成**：新增 `tools/release-notes.mjs`，按 tag 版本号抽出对应段落，加上安装命令与破坏性变更警示，拼成 Release 正文。`.github/workflows/release.yml` 里替换掉 `--generate-notes`——本仓库全走本地直推、没有 PR，自动生成的正文只有一句 compare 链接，发版页等于空着。CHANGELOG 漏写当前版本时打 warning 并退回自动生成，不卡发版。

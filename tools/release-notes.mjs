@@ -56,7 +56,9 @@ function main() {
     // 第一段（最新版）用二级标题，后面的降一级，避免出现五个并列的一级块
     const heading = index === 0 ? `## ${version}` : `## ${version}（更早）`
     parts.push(`${heading}\n\n${body}`)
-    if (/破坏性变更/.test(body)) breaking.push(version)
+    // 只认 `### 破坏性变更` 这一节。正文里出现这四个字不算——2.3.0 就有一条变更在*描述*
+    // 这个警示本身，全文匹配会把它判成破坏性版本，于是每个版本都挂一条吓人的警示。
+    if (/^###\s*破坏性变更/m.test(body)) breaking.push(version)
   }
 
   if (!parts.length) {

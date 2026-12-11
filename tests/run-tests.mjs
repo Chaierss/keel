@@ -743,6 +743,33 @@ test('tools/release-notes.mjs：当前版本在 CHANGELOG 有段落，且每个�
   }
 })
 
+// 破坏性警示是发版页最容易被无视的一段话，所以它必须精确：
+// 挂多了，每个版本都有「⚠️ 含破坏性变更」，读者学会忽略它；挂少了，真升级会踩坑。
+// 判据只能是「这个版本有没有 `### 破坏性变更` 这一节」，不能是正文里出没出现这四个字。
+test('tools/release-notes.mjs：破坏性警示只在真有 `### 破坏性变更` 节时出现', () => {
+  const changelog = readFileSync(join(REPO, 'CHANGELOG.md'), 'utf8')
+  // `(?![\s\S])` 才是真正的文末：m 模式下的 `$` 只匹配行尾，会把每个段落切成空
+  const sections = [...changelog.matchAll(/^## \[([^\]]+)\][^\n]*\n([\s\S]*?)(?=^## \[|(?![\s\S]))/gm)]
+  const real = sections.filter(([, v]) => /^\d+\.\d+\.\d+$/.test(v.trim()))
+  assert.ok(real.length >= 2, `CHANGELOG 段落解析失败，只认出 ${real.length} 个版本`)
+
+  for (const [, rawVersion, body] of real) {
+    const version = rawVersion.trim()
+    const hasSection = /^###\s*破坏性变更/m.test(body)
+    const r = run(join(REPO, 'tools', 'release-notes.mjs'), [version])
+    assert.equal(r.code, 0, `${version} 生成失败：${r.stderr}`)
+
+    const warned = /含破坏性变更/.test(r.stdout)
+    assert.equal(
+      warned,
+      hasSection,
+      hasSection
+        ? `${version} 有「### 破坏性变更」节，正文却没挂警示`
+        : `${version} 没有破坏性变更节，正文却挂了警示（正文里出现这四个字不算）`,
+    )
+  }
+})
+
 // 发版不产生产物：装技能读的是仓库，Release 页只负责说清改了什么。
 // zip 只在往「上传技能」的平台发时才临时打一个，属于人工动作。
 // 这条用例是防回退——「顺手加个附件」看起来无害，却会让人以为必须下载它。
