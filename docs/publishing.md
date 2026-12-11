@@ -33,6 +33,10 @@ zip 的三条硬性要求，任何一条不满足都会导致"上传成功但用
 ```
 keel/
 ├── skills/keel/SKILL.md    ← 技能在这里
+│   ├── references/         ← 方法：怎么做（14 篇按需加载）
+│   ├── design/             ← 设计语言：做成什么样（随包分发，不拷进项目）
+│   ├── templates/          ← 拷进项目的骨架
+│   └── scripts/            ← 两个只读体检脚本
 ├── tools/  tests/  docs/
 └── .github/workflows/validate.yml
 ```

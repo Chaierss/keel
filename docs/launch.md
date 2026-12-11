@@ -16,8 +16,8 @@
 
 ```
 Don't write docs. Make docs read code. A settings console where rules, components, API reference and wiki each read
-one repo source file. Adds a visibility boundary and a release gate. Zero dependencies, read-only, no network.
-By chaierss — https://www.chaierss.fun
+one repo source file. Ships a design language (tokens, 11 layout skeletons, four-page specs) plus a visibility
+boundary and release gate. Zero dependencies, read-only, no network. By chaierss — https://www.chaierss.fun
 ```
 
 **Topics**（8–12 个，决定能不能被搜到）
@@ -37,7 +37,7 @@ design-system  component-registry  documentation  developer-tools  preflight  co
 **仓库简介（中文版，发国内平台时用）**
 
 ```
-别写文档，让文档读代码：规则、组件注册表、接口文档、Wiki 各读一份仓库源文件；附可见性边界三层模型与上线前漏洞扫描门禁。零依赖、只读、不联网。作者 chaierss · chaierss.fun
+别写文档，让文档读代码：规则、组件注册表、接口文档、Wiki 各读一份仓库源文件；附设计语言库（令牌 / 形态 / 版式）与上线前漏洞扫描门禁。零依赖、只读、不联网。作者 chaierss · chaierss.fun
 ```
 
 ## 二、WorkBuddy 市场卡片
@@ -53,7 +53,7 @@ Keel 龙骨
 **一句话简介**（20–120 字，卡片上只显示这一句，最重要）
 
 ```
-一个不会过期的设置页：别写文档，让文档读代码——规则、组件、接口文档、Wiki 各读一份仓库源文件，附可见性边界三层模型与上线前漏洞扫描门禁。
+一个不会过期的设置页：别写文档，让文档读代码——规则、组件、接口文档、Wiki 各读一份仓库源文件，附设计语言库与上线前漏洞扫描门禁。
 ```
 
 备选（更强调痛点，适合 A/B）：
