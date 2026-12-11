@@ -127,3 +127,8 @@ node keel/console-check.mjs
 1. **不要一开始就做 Wiki。** 你还没确定代码结构，写出来的地图半年就过期。
 2. **不要把 18 个组件全登记了。** 登记是背书，不是搬家。只登记你会复用的。
 3. **不要先做视觉。** 先让 `console-check.mjs` 能跑通、能报错，再谈卡片好不好看。
+
+## 相关阅读
+
+- [`adoption.md`](adoption.md) — 全量接入的四步
+- [`components.md`](components.md) — 组件页做到什么程度才算完

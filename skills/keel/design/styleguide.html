@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keel · 设计语言图鉴</title>
+<style>
+  :root{
+    --bg:#f6f7f6; --panel:#ffffff; --panel-2:#fbfbfa;
+    --border:#e3e6e3; --border-soft:#eef0ee;
+    --text:#14171a; --text-2:#5b6470; --text-3:#8b949e;
+    --primary:#16885a; --primary-bg:#e9f6ef;
+    --warn:#9a5b00; --warn-bg:#fdf5e4;
+    --danger:#b3261e; --danger-bg:#fdeceb;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --radius:10px; --radius-sm:7px; --radius-xs:5px; --radius-lg:14px;
+    --sp:4px;
+  }
+  html[data-theme="dark"]{
+    --bg:#12151a; --panel:#191d24; --panel-2:#1d222a;
+    --border:#2a303b; --border-soft:#232830;
+    --text:#e7eaee; --text-2:#a2acba; --text-3:#78828f;
+    --primary:#4ad295; --primary-bg:#163022;
+    --warn:#e0b34a; --warn-bg:#2b2517;
+    --danger:#f2837c; --danger-bg:#2c1817;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:400 14px/1.65 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  code,.mono{font-family:var(--mono);font-size:11px}
+
+  /* ---------- 外壳 ---------- */
+  .top{
+    position:sticky; top:0; z-index:20;
+    background:var(--panel); border-bottom:1px solid var(--border);
+    padding:14px 32px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .top .mark{font-size:15px;font-weight:600;letter-spacing:.2px}
+  .top .mark span{color:var(--text-3);font-weight:400;font-size:12px;margin-left:8px}
+  .top nav{display:flex;gap:2px;margin-left:8px;flex-wrap:wrap}
+  .top nav a{
+    text-decoration:none;color:var(--text-2);font-size:13px;
+    padding:5px 10px;border-radius:var(--radius-sm);
+  }
+  .top nav a:hover{background:var(--panel-2);color:var(--text)}
+  .top .spacer{flex:1}
+  .tbtn{
+    cursor:pointer;background:var(--panel-2);color:var(--text-2);
+    border:1px solid var(--border);border-radius:var(--radius-sm);
+    padding:5px 11px;font-size:12px;font-family:inherit;
+    transition:color 120ms cubic-bezier(.2,.7,.3,1),border-color 120ms cubic-bezier(.2,.7,.3,1);
+  }
+  .tbtn:hover{color:var(--text);border-color:var(--text-3)}
+
+  main{max-width:1080px;margin:0 auto;padding:26px 32px 64px}
+
+  /* ---------- 章节 ---------- */
+  section{margin-bottom:40px;scroll-margin-top:64px}
+  .sec-h{display:flex;align-items:baseline;gap:10px;margin:0 0 6px}
+  .sec-h .idx{font-family:var(--mono);font-size:11px;color:var(--text-3)}
+  .sec-h h2{margin:0;font-size:18px;font-weight:600;line-height:1.35}
+  .sec-h .cnt{font-size:11px;color:var(--text-3);font-weight:500}
+  .sec-p{margin:0 0 16px;font-size:13px;line-height:1.55;color:var(--text-2);max-width:760px}
+
+  .hero{
+    border:1px solid var(--border);border-radius:var(--radius);
+    background:var(--panel);padding:20px;margin-bottom:26px;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  }
+  .hero h1{margin:0;font-size:18px;font-weight:600}
+  .hero p{margin:6px 0 0;font-size:13px;color:var(--text-2);max-width:600px;line-height:1.6}
+  .hero .metrics{display:flex;gap:22px}
+  .metric .n{font-size:20px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}
+  .metric .l{font-size:11px;color:var(--text-3);margin-top:1px;font-weight:500}
+
+  .card{
+    border:1px solid var(--border);border-radius:var(--radius);
+    background:var(--panel);padding:16px;
+  }
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+  /* ---------- 色板 ---------- */
+  .sw{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--panel)}
+  .sw-pair{display:flex;height:44px}
+  .sw-pair div{flex:1;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px}
+  .sw-body{padding:9px 11px}
+  .sw-name{font-size:12px;font-weight:600;font-family:var(--mono)}
+  .sw-role{font-size:11px;color:var(--text-3);margin-top:2px;line-height:1.4}
+
+  /* ---------- 字号 ---------- */
+  .type-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--border-soft)}
+  .type-row:last-child{border-bottom:0}
+  .type-row .meta{font-family:var(--mono);font-size:11px;color:var(--text-3);white-space:nowrap}
+  .type-row .use{font-size:11px;color:var(--text-2);text-align:right;flex:0 0 200px;line-height:1.4}
+
+  /* ---------- 间距 / 圆角 ---------- */
+  .sp-row{display:flex;align-items:center;gap:12px;padding:5px 0}
+  .sp-row .n{font-family:var(--mono);font-size:11px;color:var(--text-3);flex:0 0 34px;text-align:right}
+  .sp-bar{height:10px;background:var(--primary-bg);border:1px solid var(--primary);border-radius:3px}
+  .rad-row{display:flex;gap:12px;flex-wrap:wrap}
+  .rad-item{text-align:center}
+  .rad-box{width:64px;height:64px;background:var(--primary-bg);border:1px solid var(--primary)}
+  .rad-item .n{font-family:var(--mono);font-size:11px;color:var(--text-3);margin-top:6px}
+
+  /* ---------- 骨架图 ---------- */
+  .bones{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bone-card{border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);padding:12px}
+  .bone-h{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+  .bone-h b{font-size:13px;font-weight:600}
+  .bone-h .en{font-family:var(--mono);font-size:10px;color:var(--text-3)}
+  .bone-h .ratio{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--text-3)}
+  .bone{
+    display:grid;height:108px;border:1px solid var(--border);border-radius:var(--radius-sm);
+    overflow:hidden;background:var(--bg);font-size:9.5px;color:var(--text-3);
+  }
+  .blk{display:flex;align-items:center;justify-content:center;background:var(--panel);
+       border-right:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);
+       text-align:center;line-height:1.2;padding:2px;min-width:0;overflow:hidden}
+  .blk.rail{background:var(--panel-2);border-right:1px solid var(--border);font-weight:500}
+  .blk.sub{background:var(--panel-2)}
+  .blk.main{background:var(--bg);color:var(--text-3)}
+  .blk.acc{background:var(--primary-bg);color:var(--primary);font-weight:500}
+  .blk.warnb{background:var(--warn-bg);color:var(--warn)}
+  .blk.on{background:var(--primary-bg);color:var(--primary);font-weight:500}
+  .blk.nowrap{border-bottom:0}
+  .bone-note{font-size:11px;color:var(--text-2);margin-top:8px;line-height:1.5}
+  .bone-note em{font-style:normal;color:var(--danger)}
+
+  /* canvas 骨架 */
+  .cv{position:relative}
+  .cv .node{position:absolute;width:34px;height:26px;border:1px solid var(--primary);
+    border-radius:var(--radius-xs);background:var(--primary-bg);display:flex;
+    align-items:center;justify-content:center;font-size:9px;color:var(--primary)}
+  .cv .wire{position:absolute;height:1px;background:var(--text-3);opacity:.55}
+  .cv .grid-bg{position:absolute;inset:0;
+    background-image:linear-gradient(var(--border-soft) 1px,transparent 1px),
+                     linear-gradient(90deg,var(--border-soft) 1px,transparent 1px);
+    background-size:12px 12px;opacity:.7}
+
+  /* 四页线框 */
+  .wf{border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+  .wf-top{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--panel-2)}
+  .wf-top b{font-size:12px;font-weight:600}
+  .wf-top span{font-size:11px;color:var(--text-3)}
+  .wf-body{display:grid;grid-template-columns:78px 1fr;min-height:150px}
+  .wf-nav{border-right:1px solid var(--border-soft);padding:8px;font-size:10px;color:var(--text-3);display:flex;flex-direction:column;gap:3px}
+  .wf-nav i{font-style:normal;padding:3px 6px;border-radius:4px}
+  .wf-nav i.on{background:var(--primary-bg);color:var(--primary);font-weight:500}
+  .wf-main{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  .ln{height:7px;border-radius:3px;background:var(--border-soft)}
+  .ln.t{height:9px;background:var(--border);width:42%}
+  .ln.s{width:64%}
+  .bx{border:1px solid var(--border-soft);border-radius:var(--radius-xs);background:var(--panel-2);padding:7px 8px;font-size:10px;color:var(--text-3);line-height:1.4}
+  .bx.grid-in{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0;border:0;background:transparent}
+  .bx.grid-in>div{border:1px solid var(--border-soft);border-radius:var(--radius-xs);background:var(--panel-2);padding:6px;font-size:9.5px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .cell{height:8px;border-radius:2px;background:var(--border-soft)}
+  .cell.d{background:var(--primary-bg);border:1px solid var(--primary)}
+
+  /* ---------- 措辞对照 ---------- */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font-weight:500;font-size:11px;color:var(--text-3);padding:6px 8px;border-bottom:1px solid var(--border)}
+  td{padding:7px 8px;border-bottom:1px solid var(--border-soft);vertical-align:top;line-height:1.5}
+  tr:last-child td{border-bottom:0}
+  .yes{color:var(--primary);font-weight:500}
+  .no{color:var(--danger);font-weight:500}
+  .tag{display:inline-block;padding:1px 7px;border-radius:var(--radius-xs);line-height:1.6;
+    font-size:11px;font-weight:500;background:var(--panel-2);color:var(--text-2);border:1px solid var(--border-soft)}
+  .trow{display:grid;grid-template-columns:26px 1fr 30px;gap:7px;align-items:center;padding:5px 0;border-bottom:1px solid var(--border-soft)}
+  .trow:last-child{border-bottom:0}
+  .trow i{display:block;height:6px;border-radius:2px;background:var(--border-soft);font-style:normal}
+  .trow .tsev{width:6px;height:6px;border-radius:50%;background:var(--primary);border:0;margin:0 auto}
+  .tag.pri{background:var(--primary-bg);color:var(--primary);border-color:transparent}
+  .tag.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+  .tag.dgr{background:var(--danger-bg);color:var(--danger);border-color:transparent}
+
+  .kv{display:grid;grid-template-columns:80px 1fr;gap:5px 10px;font-size:12px;margin-top:8px}
+  .kv dt{color:var(--text-3)}
+  .kv dd{margin:0;color:var(--text-2)}
+  .kv dd.bad{color:var(--danger)}
+
+  footer{border-top:1px solid var(--border);padding:20px 32px;color:var(--text-3);font-size:12px;text-align:center}
+
+  @media(max-width:1000px){
+    .g3,.g4,.bones,.g2{grid-template-columns:1fr}
+    main{padding:20px 20px 48px}
+    .top{padding:12px 20px}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="mark">Keel<span>设计语言 v1</span></div>
+  <nav>
+    <a href="#tokens">令牌</a>
+    <a href="#type">字号</a>
+    <a href="#space">间距·圆角</a>
+    <a href="#layouts">形态骨架</a>
+    <a href="#pages">四页版式</a>
+    <a href="#voice">措辞</a>
+  </nav>
+  <div class="spacer"></div>
+  <button class="tbtn" id="theme">深色</button>
+</div>
+
+<main>
+
+  <div class="hero">
+    <div>
+      <h1>这套东西不是组件库，是设计语言</h1>
+      <p>组件库回答「按钮有几种状态」；这里回答「这个页面属于哪种形态、它必须叫什么、里面的数值只能取哪几档」。任何项目装上 keel 就拿到这一套，不需要重新发明布局。</p>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="n">14</div><div class="l">语义色</div></div>
+      <div class="metric"><div class="n">6</div><div class="l">字号档</div></div>
+      <div class="metric"><div class="n">11</div><div class="l">布局形态</div></div>
+      <div class="metric"><div class="n">4</div><div class="l">页面版式</div></div>
+    </div>
+  </div>
+
+  <!-- ============ 令牌 ============ -->
+  <section id="tokens">
+    <div class="sec-h"><span class="idx">01</span><h2>语义色</h2><span class="cnt">14 · 深浅双套</span></div>
+    <p class="sec-p">只有语义名，没有色阶。色阶会让人开始挑颜色；语义名逼人先回答「它承担什么职责」。左半是浅色值，右半是深色值，同一格并排看，才知道两套是不是同一套语言。</p>
+    <div class="grid g4" id="swatches"></div>
+  </section>
+
+  <section id="type">
+    <div class="sec-h"><span class="idx">02</span><h2>字号阶</h2><span class="cnt">6 档 · 角色不是尺寸</span></div>
+    <p class="sec-p">六档，不是一个滑杆。角色名要能回答「这一行是干什么的」，px 只是实现值。历史实现里出现过的 11.5 / 12.5 / 13.5 属于漂移，改造时并到最近一档。</p>
+    <div class="card" id="types"></div>
+  </section>
+
+  <section id="space">
+    <div class="sec-h"><span class="idx">03</span><h2>间距与圆角</h2><span class="cnt">基准 4 · 圆角 5 档</span></div>
+    <p class="sec-p">间距清单的作用不是「有得选」，是「不用想」。圆角半径与元素「多大、多临时」成正比：越小越硬，越大越临时。</p>
+    <div class="grid g2">
+      <div class="card" id="spaces"></div>
+      <div class="card">
+        <div class="rad-row" id="radii"></div>
+        <div class="kv" style="margin-top:16px">
+          <dt>xs · 5</dt><dd>徽标、chip、行内标记</dd>
+          <dt>sm · 7</dt><dd>按钮、输入框、导航项</dd>
+          <dt>md · 10</dt><dd>卡片、面板、代码块</dd>
+          <dt>lg · 14</dt><dd>浮层、toast</dd>
+          <dt>pill</dt><dd>分段控件、可切换的一组</dd>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 形态 ============ -->
+  <section id="layouts">
+    <div class="sec-h"><span class="idx">04</span><h2>形态骨架</h2><span class="cnt">11 种布局</span></div>
+    <p class="sec-p">没有图的时候，「主从模式」和「三栏工作台」在两个人脑子里能差出一个侧栏的距离。下面每张按 <code>232 : 1080</code> 的比例画：栏宽占 1 格，内容区占 4.6 格。选型判据在 <code>references/page-modes.md</code>，这里只给骨架。</p>
+    <div class="bones">
+
+      <div class="bone-card">
+        <div class="bone-h"><b>专注模式</b><span class="en">Focus</span><span class="ratio">232 + 1fr</span></div>
+        <div class="bone" style="grid-template-columns:46px 1fr;grid-template-rows:22px 1fr">
+          <div class="blk rail" style="grid-row:span 2">导航</div>
+          <div class="blk sub" style="border-right:0">页头 · 标题 · 提示</div>
+          <div class="blk main nowrap" style="border-right:0">内容区（单一）· 左对齐 · max 1080</div>
+        </div>
+        <div class="bone-note">默认形态。侧栏 <em>sticky 自己滚</em>，内容区左对齐不居中——居中会让宽屏下扫视起点每次都变。</div>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>沉浸模式 · shell</b><span class="en">Immersive</span><span class="ratio">232 + 208 + 1fr</span></div>
+        <div class="bone" style="grid-template-columns:34px 42px 1fr">
+          <div class="blk rail" style="border-right:1px solid var(--border-soft)">全局</div>
+          <div class="blk sub">← 主站<br>规则<br>组件</div>
+          <div class="blk main nowrap" style="border-right:0">内容区</div>
+        </div>
+        <div class="bone-note">模块内 ≥2 个并列页时用。左列第一项必须是可点的「← 主站」——它是唯一出路，<em>不能是标题文字</em>。</div>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>沉浸模式 · inline</b><span class="en">Immersive</span><span class="ratio">模块自持</span></div>
+        <div class="bone" style="grid-template-columns:56px 1fr;grid-template-rows:22px 1fr">
+          <div class="blk sub" style="grid-column:span 2;border-right:0">← 主站 &nbsp;·&nbsp; 工具条 · 缩放 · 保存</div>
+          <div class="blk" style="border-bottom:0">图层树</div>
+          <div class="blk main" style="border-right:0;border-bottom:0">画布 / 编辑器</div>
+        </div>
+        <div class="bone-note">左列是「页面自己的数据」（图层、节点）→ inline；是「模块的页面清单」→ shell。两种都不能再嵌沉浸。</div>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>主从模式</b><span class="en">Master-Detail</span><span class="ratio">232 + 320 + 1fr</span></div>
+        <div class="bone" style="grid-template-columns:34px 54px 1fr">
+          <div class="blk rail">全局</div>
+          <div class="blk sub" style="display:block;text-align:left;padding:4px">
+            <div class="blk on" style="height:16px;border:0;border-radius:3px">选中</div>
+            <div style="height:14px"></div><div style="height:14px"></div>
+          </div>
+          <div class="blk main nowrap" style="border-right:0">详情 · 字段 值</div>
+        </div>
+        <div class="bone-note">选中态<em>必须写进 URL</em>（<code>?id=</code>）。存组件 state 的话，分享链接给同事，对方看到的是默认第一项。</div>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>三栏工作台</b><span class="en">Tri-pane</span><span class="ratio">64 + 280 + 280 + 1fr</span></div>
+        <div class="bone" style="grid-template-columns:22px 46px 46px 1fr">
+          <div class="blk rail">图</div>
+          <div class="blk sub">会话</div>
+          <div class="blk sub">列表</div>
+          <div class="blk main nowrap" style="border-right:0">内容</div>
+        </div>
+        <div class="bone-note">三列<em>各自独立滚动</em>——这是它和主从的本质区别。第一列只放图标不写字，它管的是「切大区」。</div>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>画布模式</b><span class="en">Canvas</span><span class="ratio">空间即结构</span></div>
+        <div class="bone cv" style="grid-template-rows:22px 1fr">
+          <div class="blk sub" style="border-right:0">← 工具条 · 选择 · 连线 · 缩放 100%</div>
+          <div style="position:relative;overflow:hidden">
+            <div class="grid-bg"></div>
+            <div class="node" style="left:22px;top:22px">节点</div>
+            <div class="node" style="left:96px;top:52px">节点</div>
+            <div class="node" style="left:150px;top:20px">节点</div>
+            <div class="wire" style="left:56px;top:35px;width:42px;transform:rotate(19deg)"></div>
+            <div class="wire" style="left:130px;top:60px;width:34px;transform:rotate(-24deg)"></div>
+          </div>
+        </div>
+        <div class="bone-note">连线由节点依赖<em>派生</em>，不单独建边表——否则会出现「有边没依赖」的分裂状态。3 个节点别用画布。</div>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>分栏对照</b><span class="en">Split</span><span class="ratio">1fr ⇕ 1fr</span></div>
+        <div class="bone" style="grid-template-columns:28px 1fr 2px 1fr">
+          <div class="blk rail">全局</div>
+          <div class="blk sub" style="display:block;text-align:left;padding:6px">
+            <div style="color:var(--danger)">− 变更</div><div style="height:8px"></div><div class="ln s"></div>
+          </div>
+          <div style="background:var(--border)"></div>
+          <div class="blk sub" style="display:block;text-align:left;padding:6px;border-right:0">
+            <div style="color:var(--primary)">+ 变更</div><div style="height:8px"></div><div class="ln s"></div>
+          </div>
+        </div>
+        <div class="bone-note">两屏必须<em>同构</em>：左边有标题右边也得有。只在「必须同时看两边」时用，能先后看的就是浪费横向空间。</div>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>看板模式</b><span class="en">Board</span><span class="ratio">280 × 列数</span></div>
+        <div class="bone" style="grid-template-columns:28px 1fr 1fr 1fr">
+          <div class="blk rail">全局</div>
+          <div class="blk sub" style="display:block;padding:4px;text-align:left">
+            <div style="margin-bottom:3px">待办 5</div>
+            <div class="bx" style="padding:3px;font-size:8px">卡片</div>
+          </div>
+          <div class="blk sub" style="display:block;padding:4px;text-align:left">
+            <div style="margin-bottom:3px">进行 3</div>
+            <div class="bx" style="padding:3px;font-size:8px">卡片</div>
+          </div>
+          <div class="blk sub" style="display:block;padding:4px;text-align:left;border-right:0">
+            <div style="margin-bottom:3px">完成 8</div>
+            <div class="bx" style="padding:3px;font-size:8px">卡片</div>
+          </div>
+        </div>
+        <div class="bone-note">列 = 状态，超过 6 列说明状态设计有问题。跨列拖拽<em>必须给 5 秒撤销</em>——它通常带副作用。</div>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>向导模式</b><span class="en">Wizard</span><span class="ratio">640 居中</span></div>
+        <div class="bone" style="grid-template-rows:22px 1fr 22px">
+          <div class="blk sub" style="border-right:0">① ── ② ── ③ ── ④</div>
+          <div class="blk main" style="border-right:0"><div style="width:64%">
+            <div class="ln" style="margin-bottom:6px"></div><div class="ln s" style="margin-bottom:6px"></div><div class="ln" style="width:40%"></div>
+          </div></div>
+          <div class="blk sub" style="border-right:0;border-bottom:0;justify-content:space-between;padding:0 8px">
+            <span>上一步</span><span style="color:var(--primary)">下一步</span>
+          </div>
+        </div>
+        <div class="bone-note">表单列 640，比 contentMax 窄——一次只做一个决定。每一步都要能<em>回退且不丢已填内容</em>。</div>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>仪表盘模式</b><span class="en">Dashboard</span><span class="ratio">12 栅格</span></div>
+        <div class="bone" style="grid-template-columns:28px 1fr;grid-template-rows:1fr">
+          <div class="blk rail">全局</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:20px 1fr 20px;gap:4px;padding:5px;border-bottom:0">
+            <div class="blk" style="height:20px;border:0">指标</div>
+            <div class="blk" style="height:20px;border:0">指标</div>
+            <div class="blk main" style="grid-column:span 2;border:0">主图（跨 2 列 · 8 栅格）</div>
+            <div class="blk" style="height:20px;border:0">图</div>
+            <div class="blk" style="height:20px;border:0">列表</div>
+          </div>
+        </div>
+        <div class="bone-note">第一屏必须有一个<em>主图占 8 栅格</em>。全是等大卡片，等于没有重点。</div>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>流式控制台</b><span class="en">Console</span><span class="ratio">mono · 34px 行</span></div>
+        <div class="bone" style="grid-template-rows:22px 1fr">
+          <div class="blk sub" style="border-right:0;justify-content:space-between;padding:0 8px">
+            <span>输出 · 运行中</span><span>⏸ 暂停跟随</span>
+          </div>
+          <div class="blk main" style="border-right:0;border-bottom:0;display:block;text-align:left;padding:6px 8px;font-family:var(--mono);font-size:9px;line-height:1.7">
+            <div style="color:var(--text-3)">12:04:01 ▸ 开始</div>
+            <div style="color:var(--primary)">12:04:03 ✓ 42 个模块</div>
+            <div style="color:var(--warn)">12:04:09 ⚠ 3 个未登记组件</div>
+          </div>
+        </div>
+        <div class="bone-note">只在视口<em>贴底时</em>自动跟随。用户往上翻必须停下，否则等于把他拽回底部。</div>
+      </div>
+
+      <div class="bone-card">
+        <div class="bone-h"><b>阅读模式</b><span class="en">Reader</span><span class="ratio">680 + 200</span></div>
+        <div class="bone" style="grid-template-columns:28px 1fr 54px">
+          <div class="blk rail">全局</div>
+          <div class="blk main" style="display:block;text-align:left;padding:8px">
+            <div class="ln t" style="margin-bottom:6px"></div>
+            <div class="ln" style="margin-bottom:4px"></div>
+            <div class="ln s" style="margin-bottom:4px"></div>
+            <div class="ln" style="width:88%;margin-bottom:10px"></div>
+            <div class="bx" style="font-family:var(--mono);font-size:8px">backend/main.py:1-3</div>
+          </div>
+          <div class="blk sub" style="border-right:0;border-bottom:0;display:block;text-align:left;padding:6px;font-size:8.5px">
+            <div style="color:var(--primary)">架构</div>
+            <div>后端</div><div>前端</div><div>运维</div>
+          </div>
+        </div>
+        <div class="bone-note">正文列 680 是中文 14px 下每行 38–42 字的可读区间。引用代码<em>按真实行号</em>渲染，不抄副本。</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 四页 ============ -->
+  <section id="pages">
+    <div class="sec-h"><span class="idx">05</span><h2>四页版式</h2><span class="cnt">规则 · 组件 · 接口 · Wiki</span></div>
+    <p class="sec-p">四件套是沉浸模式（shell）的四个页面，共用一个外壳：左列 208px，切页用 <code>?tab=</code>，能深链、能刷新保持、能被权限单独拦截。</p>
+    <div class="grid g2" style="margin-top:14px">
+
+      <div class="wf">
+        <div class="wf-top"><b>规则</b><span>这个项目按什么判定对错</span></div>
+        <div class="wf-body">
+          <div class="wf-nav"><i>← 主站</i><i class="on">规则</i><i>组件</i><i>接口</i><i>Wiki</i></div>
+          <div class="wf-main">
+            <div class="ln t"></div>
+            <div class="bx grid-in" style="grid-template-columns:1fr 1fr">
+              <div><b style="font-size:9.5px;color:var(--text)">专注模式</b><div class="ln" style="margin:4px 0"></div><div class="ln s" style="margin-bottom:3px"></div><span class="no" style="font-size:9px">✗ 二级菜单</span></div>
+              <div><b style="font-size:9.5px;color:var(--text)">沉浸模式</b><div class="ln" style="margin:4px 0"></div><div class="ln s" style="margin-bottom:3px"></div><span class="no" style="font-size:9px">✗ 全屏弹窗</span></div>
+            </div>
+            <div class="ln t" style="margin-top:2px"></div>
+            <div class="trow"><i></i><i style="width:78%"></i><i class="tsev"></i></div>
+            <div class="trow"><i></i><i style="width:62%"></i><i class="tsev"></i></div>
+            <div class="trow"><i></i><i style="width:88%"></i><i class="tsev"></i></div>
+            <div class="trow"><i></i><i style="width:70%"></i><i></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wf">
+        <div class="wf-top"><b>组件</b><span>注册表说批准了哪些，目录说实际有哪些</span></div>
+        <div class="wf-body">
+          <div class="wf-nav"><i>← 主站</i><i>规则</i><i class="on">组件</i><i>接口</i><i>Wiki</i></div>
+          <div class="wf-main">
+            <div class="row3"><div class="bx" style="padding:5px">注册 24</div><div class="bx" style="padding:5px">目录 26</div><div class="bx" style="padding:5px;color:var(--warn);border-color:var(--warn)">未登记 2</div></div>
+            <div class="bx" style="border-color:var(--warn);background:var(--warn-bg);color:var(--warn)">⚠ 2 个组件未登记：StrayButton · GhostCard</div>
+            <div class="row3" style="margin-top:2px">
+              <div class="bx" style="padding:5px"><div class="ln" style="margin-bottom:4px"></div><div style="height:26px;background:var(--primary-bg);border-radius:3px;display:flex;align-items:center;justify-content:center"><span style="font-size:8px;color:var(--primary)">Button</span></div><div class="row3" style="margin-top:4px;gap:2px"><div class="cell d" style="height:4px"></div><div class="cell" style="height:4px"></div><div class="cell" style="height:4px"></div></div></div>
+              <div class="bx" style="padding:5px"><div class="ln" style="margin-bottom:4px"></div><div style="height:26px;background:var(--panel-2);border:1px solid var(--border-soft);border-radius:3px;display:flex;align-items:center;justify-content:center"><span style="font-size:8px">AppTag</span></div><div class="row3" style="margin-top:4px;gap:2px"><div class="cell" style="height:4px"></div><div class="cell d" style="height:4px"></div><div class="cell" style="height:4px"></div></div></div>
+              <div class="bx" style="padding:5px"><div class="ln" style="margin-bottom:4px"></div><div style="height:26px;background:var(--panel-2);border:1px solid var(--border-soft);border-radius:3px;display:flex;align-items:center;justify-content:center"><span style="font-size:8px">Card</span></div><div class="row3" style="margin-top:4px;gap:2px"><div class="cell" style="height:4px"></div><div class="cell" style="height:4px"></div><div class="cell d" style="height:4px"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wf">
+        <div class="wf-top"><b>接口文档</b><span>左分组 · 右详情 · 下试调</span></div>
+        <div class="wf-body" style="grid-template-columns:78px 1fr">
+          <div class="wf-nav"><i>← 主站</i><i>规则</i><i>组件</i><i class="on">接口</i><i>Wiki</i></div>
+          <div class="wf-main">
+            <div style="display:flex;gap:8px">
+              <div class="bx" style="flex:0 0 54px;font-size:8.5px;line-height:1.6">▾ 身份<br><span style="color:var(--primary)">GET</span> /users<br><span style="color:var(--warn)">POST</span> /chk</div>
+              <div style="flex:1">
+                <div class="bx" style="padding:5px;margin-bottom:4px">GET /api/v1/users · 需 users:view</div>
+                <div class="row3"><div class="cell"></div><div class="cell d"></div><div class="cell"></div></div>
+                <div class="bx" style="padding:5px;margin-top:4px;font-family:var(--mono);font-size:8px">{ code, message, data }</div>
+              </div>
+            </div>
+            <div class="bx" style="border-color:var(--primary);color:var(--primary);margin-top:2px">试调 · 身份 admin · scopes: users:view · [发送]</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wf">
+        <div class="wf-top"><b>Wiki</b><span>直接挂仓库文件，无缓存无搬运</span></div>
+        <div class="wf-body">
+          <div class="wf-nav"><i>← 主站</i><i>规则</i><i>组件</i><i>接口</i><i class="on">Wiki</i></div>
+          <div class="wf-main">
+            <div style="display:flex;gap:8px">
+              <div style="flex:1">
+                <div class="ln t" style="margin-bottom:6px"></div>
+                <div class="ln" style="margin-bottom:4px"></div>
+                <div class="ln s" style="margin-bottom:8px"></div>
+                <div class="bx" style="font-family:var(--mono);font-size:8px;line-height:1.6">1 def create_app<br>2 &nbsp;&nbsp;app = …<br><span style="color:var(--text-3)">↳ backend/main.py:1-2</span></div>
+              </div>
+              <div style="flex:0 0 52px;font-size:8px;color:var(--text-3);line-height:1.8;border-left:1px solid var(--border-soft);padding-left:6px">目录<br><span style="color:var(--primary)">架构</span><br>后端<br>前端</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 措辞 ============ -->
+  <section id="voice">
+    <div class="sec-h"><span class="idx">06</span><h2>措辞</h2><span class="cnt">正名唯一 · 四件套</span></div>
+    <p class="sec-p">语言的价值在于三个人说出同一个词时，脑子里是同一个骨架。所以每个名词必须四件套齐全，每个规则标题必须是动作，每条 <code>avoid</code> 必须写为什么错。</p>
+
+    <div class="grid g2">
+      <div class="card">
+        <div class="bone-h"><b>名词四件套</b><span class="en">缺一条就失效</span></div>
+        <dl class="kv">
+          <dt>definition</dt><dd>它是什么，一句话，不含形容词</dd>
+          <dt>signal</dt><dd>肉眼或日志里怎么认出它</dd>
+          <dt>codeHint</dt><dd>代码落在哪个文件、哪个路由字段</dd>
+          <dt>avoid</dt><dd class="bad">最容易混的说法 + 一句为什么错</dd>
+        </dl>
+        <p class="bone-note" style="margin-top:12px">判据：给一个没读过代码的人，他能不能指出对应文件、且不把相邻形态叫错。</p>
+      </div>
+
+      <div class="card">
+        <div class="bone-h"><b>规则标题句式</b><span class="en">动词开头</span></div>
+        <table>
+          <tr><th>写法</th><th>例子</th></tr>
+          <tr><td class="yes">✓ 动词/必须/禁止/只用</td><td>可见性边界写在一处，修在该在的那层</td></tr>
+          <tr><td class="no">✗ 注意/留意/关注</td><td>注意不要泄露内部页面</td></tr>
+          <tr><td class="no">✗ 描述状态</td><td>文档应该保持更新</td></tr>
+          <tr><td class="no">✗ 量词模糊</td><td>组件数量尽量少</td></tr>
+        </table>
+        <p class="bone-note" style="margin-top:10px"><code>detail</code> 必须含判定方式：跑哪条命令、grep 什么、看哪个字段。只写理由的规则无法执行。</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="bone-h"><b>禁用词表</b><span class="en">出现即说明这条还没写完</span></div>
+      <table>
+        <tr><th style="width:156px">禁用</th><th>为什么不成立</th><th style="width:220px">改成</th></tr>
+        <tr><td><span class="tag dgr">尽量 / 适当 / 合理</span></td><td>无法判定，谁都可以说「已经很合理了」</td><td>给出阈值或清单</td></tr>
+        <tr><td><span class="tag dgr">优化 / 完善 / 提升体验</span></td><td>描述方向，不描述结果</td><td>写「从 7 步降到 2 步」</td></tr>
+        <tr><td><span class="tag dgr">注意 / 留意</span></td><td>不是动作</td><td>写「禁止 / 必须 / 只用」</td></tr>
+        <tr><td><span class="tag dgr">优雅一点 / 高级感</span></td><td>审美争论的入口</td><td>换成 elegance 的十条判定问题</td></tr>
+        <tr><td><span class="tag dgr">等等 / 诸如</span></td><td>边界消失，执行时全凭猜</td><td>列全，或写「仅限以下 N 项」</td></tr>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="bone-h"><b>aliases 与 avoid 不是一回事</b><span class="en">混用会让整个术语表失效</span></div>
+      <table>
+        <tr><th style="width:100px">字段</th><th>含义</th><th style="width:260px">真实案例</th></tr>
+        <tr><td><span class="tag">aliases</span></td><td class="yes">过去确实这么叫过 → 作用是<strong>翻译</strong></td><td>旧注释把「沉浸模式」写成「专注模式」，于是新人以为专注指全屏——而这恰好相反</td></tr>
+        <tr><td><span class="tag dgr">avoid</span></td><td class="no">一直有人叫错、且叫错就做错 → 作用是<strong>拦截</strong></td><td>把沉浸模式叫「全屏弹窗」：它不是覆盖层，是可深链、可刷新的整屏路由态</td></tr>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>Keel · 设计语言 v1 · 随技能分发，任何项目装上即可取用 · MIT</footer>
+
+<script>
+// 色板：light / dark 两个值并排，各自带对比色文字
+var COLORS = [
+  ["bg",        "#f6f7f6", "#12151a", "#14171a", "#e7eaee", "页面底色"],
+  ["panel",     "#ffffff", "#191d24", "#14171a", "#e7eaee", "卡片与栏面"],
+  ["panel-2",   "#fbfbfa", "#1d222a", "#14171a", "#e7eaee", "面板内次级块、hover 底"],
+  ["border",    "#e3e6e3", "#2a303b", "#5b6470", "#a2acba", "结构边界：栏、卡片、表格"],
+  ["border-soft","#eef0ee","#232830", "#5b6470", "#a2acba", "同层分隔：列表行、分节线"],
+  ["text",      "#14171a", "#e7eaee", "#f6f7f6", "#12151a", "正文与标题"],
+  ["text-2",    "#5b6470", "#a2acba", "#f6f7f6", "#12151a", "次要文字：说明、字段值"],
+  ["text-3",    "#8b949e", "#78828f", "#f6f7f6", "#12151a", "辅助文字：单位、路径、时间戳"],
+  ["primary",   "#16885a", "#4ad295", "#ffffff", "#12151a", "主按钮、选中态、链接"],
+  ["primary-bg","#e9f6ef", "#163022", "#16885a", "#4ad295", "主色浅底：选中行、徽标"],
+  ["warn",      "#9a5b00", "#e0b34a", "#ffffff", "#12151a", "需要注意但不阻断"],
+  ["warn-bg",   "#fdf5e4", "#2b2517", "#9a5b00", "#e0b34a", "警告浅底"],
+  ["danger",    "#b3261e", "#f2837c", "#ffffff", "#12151a", "阻断或已损坏"],
+  ["danger-bg", "#fdeceb", "#2c1817", "#b3261e", "#f2837c", "危险浅底"]
+];
+var host = document.getElementById('swatches');
+host.innerHTML = COLORS.map(function (c) {
+  return '<div class="sw">'
+    + '<div class="sw-pair">'
+    +   '<div style="background:' + c[1] + ';color:' + c[3] + '">' + c[1] + '</div>'
+    +   '<div style="background:' + c[2] + ';color:' + c[4] + '">' + c[2] + '</div>'
+    + '</div>'
+    + '<div class="sw-body"><div class="sw-name">' + c[0] + '</div>'
+    + '<div class="sw-role">' + c[5] + '</div></div></div>';
+}).join('');
+
+// 字号阶
+var TYPES = [
+  ["display", 20, 1.25, 600, "指标数字、关键计数", "1,284"],
+  ["title",   18, 1.35, 600, "页面标题（一屏一个）", "系统设置"],
+  ["heading", 15, 1.45, 600, "区块标题、卡片标题", "页面形态"],
+  ["body",    14, 1.65, 400, "正文、表格、表单", "这里的每一行都按 body 档排，行高 1.65 是为了中文密排在 14px 下仍然可读。"],
+  ["small",   13, 1.55, 400, "卡片副文本、字段值", "注册表说批准了哪些，目录说实际有哪些"],
+  ["micro",   11, 1.4,  500, "标签、单位、路径、时间戳", "backend/main.py:12-31"]
+];
+document.getElementById('types').innerHTML = TYPES.map(function (t) {
+  return '<div class="type-row">'
+    + '<span style="font-size:' + t[1] + 'px;line-height:' + t[2] + ';font-weight:' + t[3] + ';'
+    + (t[0] === 'micro' ? 'font-family:var(--mono);' : '') + '">' + t[5] + '</span>'
+    + '<span class="meta">' + t[0] + ' · ' + t[1] + '/' + t[2] + '/' + t[3] + '</span>'
+    + '<span class="use">' + t[4] + '</span></div>';
+}).join('');
+
+// 间距
+var SP = [2,4,6,8,10,12,16,20,24,32,40];
+document.getElementById('spaces').innerHTML =
+  '<div class="bone-h"><b>间距</b><span class="en">基准 4px</span></div>'
+  + SP.map(function (n) {
+      return '<div class="sp-row"><span class="n">' + n + '</span>'
+        + '<span class="sp-bar" style="width:' + (n * 5) + 'px"></span></div>';
+    }).join('')
+  + '<p class="bone-note" style="margin-top:10px">不在这一列里的值（9、13、18）一律算漂移。</p>';
+
+// 圆角
+var RAD = [["xs",5],["sm",7],["md",10],["lg",14],["pill",999]];
+document.getElementById('radii').innerHTML = RAD.map(function (r) {
+  return '<div class="rad-item"><div class="rad-box" style="border-radius:' + r[1] + 'px"></div>'
+    + '<div class="n">' + r[0] + '</div></div>';
+}).join('');
+
+// 主题切换
+var btn = document.getElementById('theme');
+btn.addEventListener('click', function () {
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+  btn.textContent = dark ? '深色' : '浅色';
+});
+</script>
+</body>
+</html>

@@ -169,7 +169,7 @@
       "severity": "must",
       "title": "字号、圆角、行高只用令牌",
       "summary": "禁止裸写 px 字号/圆角与行高数值，统一消费 CSS 变量令牌。",
-      "detail": "调对比度只改令牌层，通过桥接同步组件库同名变量，不逐组件改样式。",
+      "detail": "调对比度只改令牌层，通过桥接同步组件库同名变量，不逐组件改样式。字号六个角色档、圆角五档的取值见 keel 技能的 design/tokens.json——项目里不自造第七档，要加先回答「现有档位为什么不成立」。",
       "source": "src/theme/tokens.css · scripts/check-theme-contract.mjs",
       "status": "confirmed"
     },
@@ -179,7 +179,7 @@
       "severity": "must",
       "title": "颜色只从语义令牌取",
       "summary": "业务代码里不出现十六进制色值，也不直接用第三方组件库的色板名。",
-      "detail": "语义令牌按用途命名（文字/背景/边框/主色/危险/成功），不按颜色命名（blue-500）。按颜色命名时，换主题就必须回来改业务代码。新增用途先加令牌，再写组件。",
+      "detail": "语义令牌按用途命名（文字/背景/边框/主色/危险/成功），不按颜色命名（blue-500）。按颜色命名时，换主题就必须回来改业务代码。新增用途先加令牌，再写组件。可用的 14 个语义名与深浅两套取值见 keel 技能的 design/tokens.json。",
       "source": "src/theme/tokens.css",
       "status": "confirmed"
     },

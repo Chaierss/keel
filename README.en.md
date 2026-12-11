@@ -76,6 +76,14 @@ A surface only counts as self-updating when three things hold: **the source live
 
 ![Data flow: repo sources → settings console → visibility boundary → release gate](docs/assets/architecture.svg)
 
+## What it should look like ships with it too
+
+The shape of the four pages shouldn't be reinvented per project. `design/` is a **design language** that arrives with the same install: skeleton diagrams and dimensions for 11 layout modes, one token set (14 semantic colours / 6 type steps / spacing / radii, light and dark), the information architecture of the four pages, and a set of wording rules.
+
+It carries **no project content** — no rule entries, business terms, table names or permission points. What travels across projects is the language, never the content.
+
+**Start here**: open `design/styleguide.html` double-clicked — zero dependencies, offline, dark mode included. **On the agent side**, it reads one entry from `design/index.json` by scenario and loads only that section, never the whole thing.
+
 ## How to use it after installing
 
 Say "set up keel in this project" and the agent reads `SKILL.md` and follows the bootstrap plus five steps. Or do them yourself:
@@ -175,6 +183,7 @@ It directly contradicts "no network requests". If it ever exists, it has to be a
 skills/keel/              ← the skill itself, the part your agent installs
 ├── SKILL.md              ← entry: bootstrap + five steps, four-surface criteria, seven rules, release gate
 ├── references/           ← 14 docs, loaded on demand, keeping the entry context small
+├── design/               ← design language: tokens / 11 layout skeletons / four-page specs / styleguide
 ├── templates/            ← skeletons you copy into the project root / project's keel/
 │   ├── AGENTS.md         ← cross-tool entry, ≤60 lines, routing only
 │   ├── structure.json    ← top-level directory registry

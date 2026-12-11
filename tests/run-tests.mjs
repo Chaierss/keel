@@ -17,7 +17,7 @@ import {
   cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync,
 } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '..')
@@ -65,7 +65,7 @@ const scanJson = (root, extra = []) => {
   } catch {
     throw new Error(`preflight-scan --json 输出不是合法 JSON：\n${r.stdout}\n${r.stderr}`)
   }
-  return { ...r, data, counts: data.counts, byRule: data.byRule }
+  return { ...r, data, counts: data.counts, byRule: data.byRule, findings: data.findings ?? [] }
 }
 
 const ids = (issues, level) => issues.filter((i) => i.level === level).map((i) => i.id)
@@ -485,6 +485,75 @@ test('preflight：扫到 0 个文件判 error（假绿灯比报错更危险）',
   assert.equal(run(PREFLIGHT, ['--root', root, '--strict']).code, 1)
 })
 
+test('preflight：点开头的目录照扫（.github/.husky 里的密钥不能漏）', () => {
+  // 安全扫描宁可多扫：漏掉 .github/workflows 里硬编码的 token，比多报几条更糟。
+  const root = join(TMP, 'pf-dotdir')
+  rmSync(root, { recursive: true, force: true })
+  for (const [rel, content] of Object.entries(SAFE_PROJECT)) write(root, rel, content)
+  write(
+    root,
+    '.github/workflows/release.yml',
+    'jobs:\n  publish:\n    steps:\n      - run: npm publish\n        env:\n          NPM_TOKEN: sk-abcdefghijklmnopqrstuvwxyz012345\n',
+  )
+  const r = scanJson(root)
+  // NPM_TOKEN: sk-… 是 YAML 形式，命中的是「服务商密钥特征串」SEC-03，不是赋值式的 SEC-02
+  assert.ok(r.byRule['SEC-03'], `点目录被整体跳过，密钥漏检：${JSON.stringify(r.byRule)}`)
+  assert.ok(
+    r.findings.some((f) => f.file.includes('.github/')),
+    `findings 应指向 .github/ 下的文件，实际：${r.findings.map((f) => f.file).join('、')}`,
+  )
+})
+
+test('preflight：.git 内部不扫（对象库不是源码，扫它等于刷屏）', () => {
+  const root = join(TMP, 'pf-gitdir')
+  rmSync(root, { recursive: true, force: true })
+  for (const [rel, content] of Object.entries(SAFE_PROJECT)) write(root, rel, content)
+  write(root, '.git/config.js', "export const apiKey = 'sk-abcdefghijklmnopqrstuvwxyz012345'\n")
+  // --dirs . 从仓库根递归：这时若没有 .git 排除，对象库会被整个吞进来
+  const r = scanJson(root, ['--dirs', '.'])
+  assert.ok(!r.findings.some((f) => f.file.startsWith('.git/')), 'findings 不该出现 .git/ 路径')
+  assert.ok(
+    !r.byRule['SEC-03'],
+    `.git 里的内容不该被当成项目源码扫描：${JSON.stringify(r.findings.map((f) => f.file))}`,
+  )
+})
+
+test('console-check：点开头的目录不进组件扫描（.workbuddy 里的文件不算组件）', () => {
+  // 与 preflight 相反：体检只认真相源，工具目录里的 .vue 不该被算成"未登记组件"。
+  const root = join(TMP, 'check-dotdir')
+  rmSync(root, { recursive: true, force: true })
+  seedConsole(root)
+  const before = checkJson(root)
+  write(root, '.vscode/Stray.vue', '<template><div/></template>\n')
+  const after = checkJson(root)
+  assert.equal(
+    after.stats.unregistered,
+    before.stats.unregistered,
+    `.vscode/ 下的 .vue 被算进了未登记组件：${after.stats.unregistered} vs ${before.stats.unregistered}`,
+  )
+  assert.ok(!after.issues.some((i) => i.items.some((it) => it.includes('.vscode'))), '报告里不该出现 .vscode 路径')
+})
+
+test('脚本可被 import：不打印、不退出，只导出函数', () => {
+  // 测试、CI 聚合器、宿主插件适配层都要能复用逻辑。顶层 main() 会让一次 import 打出整份报告。
+  const probePath = join(TMP, 'import-probe.mjs')
+  writeFileSync(
+    probePath,
+    `const a = await import(${JSON.stringify(pathToFileURL(CHECK).href)})\n` +
+      `const b = await import(${JSON.stringify(pathToFileURL(PREFLIGHT).href)})\n` +
+      `process.stdout.write(JSON.stringify({ check: Object.keys(a), preflight: Object.keys(b) }))\n`,
+    'utf8',
+  )
+  const r = run(probePath)
+  assert.equal(r.code, 0, `import 后进程非零退出：${r.code}\n${r.stdout}\n${r.stderr}`)
+  const out = JSON.parse(r.stdout)
+  assert.ok(out.check.includes('main'), 'console-check 应导出 main')
+  assert.ok(out.preflight.includes('main'), 'preflight-scan 应导出 main')
+  assert.ok(out.preflight.includes('walk'), 'preflight-scan 应导出 walk，供测试直接断言扫描范围')
+  // 被人读报告的特征文本不该出现
+  assert.ok(!r.stdout.includes('keel 体检 ·'), `import 触发了 main() 打印：${r.stdout.slice(0, 200)}`)
+})
+
 test('preflight：--dirs 覆盖扫描目录（monorepo 里源码不在 src）', () => {
   const root = join(TMP, 'pf-dirs')
   rmSync(root, { recursive: true, force: true })
@@ -632,6 +701,9 @@ test('tools/package-skill.mjs：产出的 zip 根目录就是 SKILL.md', () => {
   assert.ok(names.some((n) => n.startsWith('references/')), 'references/ 必须进包，否则 agent 读不到细节')
   assert.ok(names.some((n) => n.startsWith('templates/')), 'templates/ 必须进包')
   assert.ok(names.some((n) => n.startsWith('scripts/')), 'scripts/ 必须进包')
+  // 设计库是「任何项目装上就能取用」的承诺：它不进包，这条承诺就是空话
+  assert.ok(names.includes('design/index.json') && names.includes('design/styleguide.html'),
+    'design/ 必须进包，否则接入方拿不到设计语言')
   assert.ok(!names.some((n) => n.startsWith('keel/')), 'zip 里不能多套一层目录，WorkBuddy 会认不出技能')
 })
 
@@ -721,6 +793,83 @@ test('README 首屏有钩子、有可试入口（不靠形容词开场）', () =
     assert.ok(/console-demo\.html/.test(firstScreen), `${rel} 首屏缺可立即打开的演示入口`)
     assert.ok(/npx skills add|install-local\.mjs|console-check\.mjs/.test(firstScreen), `${rel} 首屏缺可执行命令`)
   }
+})
+
+// ---------------------------------------------------------------- 设计库
+// design/ 随技能分发，是「做成什么样」的唯一出处。这里只守四件机器能确定的事：
+// 索引指得到文件与章节、令牌两套齐全、图鉴与令牌一致、库里不夹带可执行脚本。
+const DESIGN = join(SKILL, 'design')
+const readJsonFile = (p) => JSON.parse(readFileSync(p, 'utf8'))
+
+test('design: 索引每条 ref 与 section 都能定位', () => {
+  const idx = readJsonFile(join(DESIGN, 'index.json'))
+  assert.ok(idx.entries.length >= 18, `索引条目太少：${idx.entries.length}`)
+
+  const seen = new Set()
+  const cache = new Map()
+  for (const entry of idx.entries) {
+    for (const field of ['key', 'kind', 'name', 'definition', 'useWhen', 'avoid', 'ref']) {
+      assert.ok(entry[field], `${entry.key || '?'} 缺字段 ${field}`)
+    }
+    assert.ok(!seen.has(entry.key), `索引 key 重复：${entry.key}`)
+    seen.add(entry.key)
+    assert.ok(idx.kinds[entry.kind], `${entry.key} 的 kind 未在 kinds 里声明：${entry.kind}`)
+
+    const target = join(DESIGN, entry.ref)
+    assert.ok(existsSync(target), `${entry.key} 的 ref 不存在：${entry.ref}`)
+
+    // useWhen 写成「通用」就等于没写——它必须是能匹配场景的一句话
+    assert.ok(entry.useWhen.length >= 10, `${entry.key} 的 useWhen 太短，匹配不到任何场景`)
+    assert.ok(!/^通用|^所有|^any/i.test(entry.useWhen), `${entry.key} 的 useWhen 是空话：${entry.useWhen}`)
+
+    if (entry.section) {
+      if (!cache.has(entry.ref)) cache.set(entry.ref, readFileSync(target, 'utf8'))
+      assert.ok(cache.get(entry.ref).includes(entry.section),
+        `${entry.ref} 里找不到章节「${entry.section}」`)
+    }
+  }
+})
+
+test('design: 令牌两套齐全且不带 alpha', () => {
+  const tokens = readJsonFile(join(DESIGN, 'tokens.json'))
+  const colors = Object.entries(tokens.color.tokens)
+  assert.ok(colors.length >= 12, `语义色太少：${colors.length}`)
+
+  for (const [key, value] of colors) {
+    for (const theme of tokens.themes.keys) {
+      // 6 位 hex：带 alpha 的令牌叠在不同层上会变成不同颜色，一档悄悄变多档
+      assert.match(value[theme] || '', /^#[0-9a-f]{6}$/,
+        `${key}.${theme} 必须是 6 位 hex，实际 ${value[theme]}`)
+    }
+  }
+
+  const px = Object.keys(tokens.typography.scale).map((k) => tokens.typography.scale[k].px)
+  assert.equal(px.length, 6, `字号必须是 6 档，实际 ${px.length}`)
+  for (let i = 1; i < px.length; i += 1) {
+    assert.ok(px[i] < px[i - 1], `字号未按降序排：${px.join(' > ')}`)
+  }
+})
+
+test('design: 图鉴展示的色值与令牌逐条一致', () => {
+  const tokens = readJsonFile(join(DESIGN, 'tokens.json'))
+  const html = readFileSync(join(DESIGN, 'styleguide.html'), 'utf8')
+  const pairs = [...html.matchAll(/\[\s*"([a-z0-9-]+)",\s*"(#[0-9a-f]{6})",\s*"(#[0-9a-f]{6})"/g)]
+  assert.ok(pairs.length >= 12, `图鉴色板没解析到足够条目：${pairs.length}`)
+
+  for (const [, key, light, dark] of pairs) {
+    const token = tokens.color.tokens[key]
+    assert.ok(token, `图鉴出现了令牌里没有的颜色：${key}`)
+    assert.equal(light, token.light, `${key} 浅色不一致：图鉴 ${light} / 令牌 ${token.light}`)
+    assert.equal(dark, token.dark, `${key} 深色不一致：图鉴 ${dark} / 令牌 ${token.dark}`)
+  }
+})
+
+test('design: 资产齐全且不夹带可执行脚本', () => {
+  for (const file of ['README.md', 'index.json', 'tokens.json', 'language.md', 'layouts.md', 'pages.md', 'styleguide.html']) {
+    assert.ok(existsSync(join(DESIGN, file)), `缺文件：design/${file}`)
+  }
+  const scripts = readdirSync(DESIGN).filter((f) => /\.(mjs|js|cjs|sh|ps1|bat)$/i.test(f))
+  assert.deepEqual(scripts, [], `design/ 是只读取材区，不该有可执行脚本：${scripts.join(', ')}`)
 })
 
 // ---------------------------------------------------------------- 跑起来

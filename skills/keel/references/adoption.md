@@ -174,3 +174,8 @@ node keel/console-check.mjs --root ../proj     # 指定项目根
 - [ ] 对外产物过一遍：无告警条、无源码路径、无堆栈，`/docs` 与 `/openapi.json` 都挡住
 - [ ] 导出规则 Markdown，找一个没读过代码的 agent，问它"专注模式是不是全屏"——答对才算过
 - [ ] 新增一个组件，走五步，全程没改任何已存在的文件
+
+## 相关阅读
+
+- [`preflight.md`](preflight.md) — 门禁的另一半：上线前扫描
+- [`quickstart.md`](quickstart.md) — 只想先做一半时的最小路径

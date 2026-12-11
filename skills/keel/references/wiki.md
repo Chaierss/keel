@@ -175,3 +175,8 @@ const CODE_REF = /<!--\s*keel:code\s+([^\s>]+)(?:\s+(\d+)\s*-\s*(\d+))?\s*-->/g
 - [ ] 改一处被引用的源码，wiki 里的代码块跟着变了（不是旧内容）
 - [ ] 故意把引用行号改成 9999，`console-check` 的 `WIKI-03` 报 error
 - [ ] 新人只看这五篇能跑起来
+
+## 相关阅读
+
+- [`pillars.md`](pillars.md) — Wiki 作为四条管道之一的位置
+- [`visibility.md`](visibility.md) — 内部 Wiki 绝不能进对外产物

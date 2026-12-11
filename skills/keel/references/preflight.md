@@ -165,3 +165,8 @@ path: tests/fixtures/
 - [ ] L5 五项各做过一次，并记录了结果（不是"应该没问题"）
 - [ ] `.preflightignore` 每条都有原因
 - [ ] 发布说明里能看到本次的 error/warn 数量与豁免清单
+
+## 相关阅读
+
+- [`adoption.md`](adoption.md) — 把扫描挂进 CI 与提交前钩子
+- [`visibility.md`](visibility.md) — 五项人工检查里的“边界四问”

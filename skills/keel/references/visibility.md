@@ -156,3 +156,8 @@ const toPublic = ({ sourcePath, ...rest }: Component) => rest
 | `canElevate` / `?mode=dev` | 删掉。要「临时看一眼」就去本地跑 dev 构建，别在生产包里留后门 |
 | `MODE_VISIBILITY` 矩阵 | 按「最坏后果」重新分三列，不是按 dev/prod 分两列 |
 | `isDev()` 包裹的 UI | 逐条问第 4 问：不好看 → 保留并只在前端藏；内部结构 → 挪到服务端鉴权；收不回 → 挪到构建期 |
+
+## 相关阅读
+
+- [`pillars.md`](pillars.md) — 四件套本身怎么保证不落后
+- [`preflight.md`](preflight.md) — 边界四问与发布前的人工五项

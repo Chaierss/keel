@@ -1,14 +1,14 @@
 ---
 name: keel
-version: 2.2.1
+version: 2.3.0
 author: chaierss
 homepage: https://www.chaierss.fun
 repository: https://github.com/Chaierss/keel
 license: MIT
 agent_created: true
-description: 给项目补一套不会过期的内部文档——规则、组件注册表、接口文档、Wiki 四件套收进同一个设置页，四页各读一份仓库源文件、禁止手写副本；再用「可见性边界」定清三件事：哪些产物带上它、谁能打开、哪些字段不能给（产物/身份/字段三层三种修法，不做模式开关），两个零依赖脚本（四件套体检 + 上线前漏洞扫描）把它钉成 CI 门禁。用在项目开荒、接手陌生代码、多个 AI 接力开发、组件统一管理、发版前自查。触发词：keel、龙骨、可见性边界、开发模式、线上模式、设置页、系统设置、规则页、术语表、命名约定、设计模式、专注模式、沉浸模式、主从模式、组件统一管理、组件未使用、接口文档、wiki文档、自动更新、单一真相源、漏洞扫描、上线检查、项目体检、桌面端打包剔除、接口文档鉴权、内部页面外泄。
-description_zh: 让项目的规则、组件、接口文档、Wiki 不再靠手抄第二份：四页各读一份仓库源文件，用可见性边界定清哪些产物带它、谁能打开、哪些字段不能给，两个零依赖脚本钉成 CI 门禁。
-description_en: Internal docs that can't go stale — rules, a component registry, API reference and a wiki, each read straight from the repo. Adds a visibility-boundary model (artifact / identity / field) instead of dev-vs-prod modes, a page-mode vocabulary, testable elegance criteria and a pre-release security gate. Zero dependencies, read-only.
+description: 给项目装一套不会过期的内部文档：规则、组件注册表、接口文档、Wiki 四件套收进同一个设置页，每页直接读仓库源文件、禁止手写副本；再定清「可见性边界」（哪些产物带上它 / 谁能打开 / 哪些字段不能给），用两个零依赖只读脚本钉成 CI 门禁。用在项目开荒、接手陌生代码、多 AI 接力、组件统一管理、发版前自查。触发词：keel、龙骨、可见性边界、设置页、系统设置、规则页、术语表、命名约定、页面形态、专注模式、沉浸模式、主从模式、组件未登记、组件未使用、接口文档、wiki、单一真相源、漏洞扫描、上线检查、项目体检、内部页面外泄。
+description_zh: 让规则、组件、接口文档、Wiki 不再靠手抄第二份：四页各读一份仓库源文件，用可见性边界定清哪些产物带它、谁能打开、哪些字段不能给，两个零依赖脚本钉成 CI 门禁。
+description_en: Internal docs that can't go stale — rules, a component registry, API reference and a wiki, each read straight from the repo, plus a visibility-boundary model (artifact / identity / field) instead of dev-vs-prod modes, and a pre-release security gate. Zero dependencies, read-only.
 ---
 
 # Keel · 龙骨
@@ -48,7 +48,7 @@ description_en: Internal docs that can't go stale — rules, a component registr
 |---|---|---|
 | 0 | 开荒：登记顶层目录、写 `AGENTS.md`、定目标与里程碑 | `references/bootstrap.md` |
 | 1 | 定边界：写清四问（哪些产物 / 谁能开 / 哪些字段 / 最坏后果），力度按后果选层 | `references/visibility.md` |
-| 2 | 建四件套骨架：先定唯一真相源在哪个文件，再写页面。**初始规则必须含 P-01 优雅原则与 S-01 上线门禁** | `references/pillars.md`、`elegance.md` |
+| 2 | 建四件套骨架：先定唯一真相源在哪个文件，再写页面。**初始规则必须含 P-01 优雅原则与 S-01 上线门禁**；形态、版式、数值一律从设计库取，不在这里发明 | `references/pillars.md`、`elegance.md`、`design/index.json` |
 | 3 | 逐页实现：规则 → 组件 → 接口文档 → Wiki（顺序有讲究，规则定术语，后面三页才有共同语言） | `references/rules.md`、`components.md`、`api-docs.md`、`wiki.md` |
 | 4 | 挂门禁：脚本体检 + CI/提交前钩子 | `references/adoption.md`、`scripts/console-check.mjs` |
 | 5 | 发布前预检：漏洞扫描 + 依赖审计 + 五项人工，全绿才发版 | `references/preflight.md`、`scripts/preflight-scan.mjs` |
@@ -143,6 +143,15 @@ node keel/preflight-scan.mjs --include-dist # 5 产物无密钥、无内部页�
 
 **维护**
 - `references/upgrading.md` — 版本对照表 / 怎么知道有新版（`VER-01`）/ 升级的三种姿势。**没有自动升级**：`keel/` 是拷贝制，覆盖率会冲掉项目事实
+
+**设计库（`design/`，随包分发，不绑定任何项目）**
+这是「做成什么样」的唯一出处，和 `references/` 的「怎么做」不重复。先读 `index.json`，按 `useWhen` 命中一条，只展开它指向的那一节——不要通读。
+- `index.json` — 20 条索引（令牌 / 语法 / 11 种形态 / 四页 / 措辞 / 图鉴），每条带 `useWhen` 与 `avoid`
+- `tokens.json` — 语义色 14、字号 6 档、间距 11 档、圆角 5 档、布局常量、动效与阴影，深浅双套。规则 V-01/V-02 说「只用令牌」，令牌清单就是它
+- `layouts.md` — 11 种布局形态的骨架图与尺寸（`page-modes.md` 定选哪个，这里定画成什么样）
+- `pages.md` — 四件套四页的信息架构与小屏塌陷
+- `language.md` — 正名四件套、规则标题句式、禁用词表、术语腐化的四个征兆
+- `styleguide.html` — 单文件零依赖图鉴，双击即开，深浅可切
 
 **模板（`templates/`，拷进项目根 / 项目 `keel/`）**
 `AGENTS.md` · `console.config.json` · `structure.json` · `project.json` · `rules.json` · `components.json` · `wiki.json` · `wiki/`（五篇骨架） · `README.md` · `SettingsConsole.skeleton.vue` · `ComponentCard.skeleton.vue`

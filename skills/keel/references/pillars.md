@@ -81,3 +81,8 @@ docs/wiki/*.md  ──mount──▶  Wiki  页（no-store fetch）
 4. 对外交付的那份产物里，四件套会不会泄露内部结构？（该剔除的剔除了吗，该鉴权的鉴权了吗）
 
 四个都是"能"，才算装完。
+
+## 相关阅读
+
+- [`visibility.md`](visibility.md) — 四件套该出现在哪个产物里
+- [`adoption.md`](adoption.md) — 四步接入的具体手法

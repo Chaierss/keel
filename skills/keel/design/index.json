@@ -1,0 +1,232 @@
+{
+  "$comment": "设计库索引。agent 不要通读四份文档——按 kind 取一条，只读它 ref 指向的那一节（section）。这也是这套库能装进上下文预算的原因：18 条索引 ≈ 1.5KB，按需才展开。",
+  "version": 1,
+  "name": "keel-design",
+  "entryPoint": "README.md",
+  "kinds": {
+    "source": "唯一真相源，可直接转成代码（令牌 → CSS 变量）",
+    "grammar": "语言规则：怎么命名、怎么写一条术语或规则",
+    "layout": "布局骨架：选型与图纸",
+    "page": "四件套某一页的信息架构",
+    "visual": "可视图鉴，只读参照，不进项目产物"
+  },
+  "entries": [
+    {
+      "key": "tokens",
+      "kind": "source",
+      "name": "设计令牌",
+      "english": "Design Tokens",
+      "definition": "语义色 14 档、字号 6 档、间距 11 档、圆角 5 档、布局常量、动效与阴影，深浅双套。",
+      "useWhen": "要写项目的 CSS 变量 / theme / tailwind 配置；规则 V-01/V-02 说「只用令牌」时，令牌清单就是它。",
+      "avoid": "不要在这里加品牌色阶（brand-50/100）。色阶会让人开始挑颜色。",
+      "ref": "tokens.json"
+    },
+    {
+      "key": "language",
+      "kind": "grammar",
+      "name": "设计语言语法",
+      "english": "Language Grammar",
+      "definition": "正名唯一 + 四件套（定义/识别信号/代码落点/不要怎么叫）、规则标题句式、禁用词表、两个状态。",
+      "useWhen": "要写项目 rules.json 里的 pageModes / terms / rules；要判断一条规则算不算写完。",
+      "avoid": "不要把 aliases 和 avoid 混用——前者是翻译，后者是拦截。",
+      "ref": "language.md"
+    },
+    {
+      "key": "layout-focus",
+      "kind": "layout",
+      "name": "专注模式",
+      "english": "Focus",
+      "definition": "导航常驻左侧 232px，右侧单一内容区，左对齐、max 1080。",
+      "useWhen": "默认形态。列表、详情、日常工作台；模块内没有 ≥2 个并列子页时。",
+      "avoid": "把模块内 3 个子页塞进页内 Tab——入口不可直达、刷新丢位置。",
+      "ref": "layouts.md",
+      "section": "1. 专注模式 Focus · 默认形态"
+    },
+    {
+      "key": "layout-immersive-shell",
+      "kind": "layout",
+      "name": "沉浸模式 · shell",
+      "english": "Immersive (shell)",
+      "definition": "隐藏全局栏，壳层渲染 208px 模块导航列，左列第一项是可点的「← 主站」。",
+      "useWhen": "模块内有 ≥2 个并列子页：系统设置、四件套、智能问数这类模块中枢。",
+      "avoid": "左列顶部写成一个标题文字——它是唯一出路，必须可点。",
+      "ref": "layouts.md",
+      "section": "2. 沉浸模式 Immersive · 两个变体"
+    },
+    {
+      "key": "layout-immersive-inline",
+      "kind": "layout",
+      "name": "沉浸模式 · inline",
+      "english": "Immersive (inline)",
+      "definition": "页面自持整屏与左栏，左列内容是页面自己的数据（图层树、节点列表）。",
+      "useWhen": "编辑复杂对象需要整屏：工作流编辑、血缘画布、建模。",
+      "avoid": "左列其实是页面清单（规则/组件/接口）时别用它，那是 shell。两种都不能再嵌沉浸。",
+      "ref": "layouts.md",
+      "section": "2. 沉浸模式 Immersive · 两个变体"
+    },
+    {
+      "key": "layout-master-detail",
+      "kind": "layout",
+      "name": "主从模式",
+      "english": "Master-Detail",
+      "definition": "左 320px 对象列表 + 右详情，选中即切换不跳页。",
+      "useWhen": "列表与详情要频繁切换：邮件、数据源、任务详情。",
+      "avoid": "右区又是列表（两次选择）；选中态存组件 state（分享链接看到的是默认第一项）。",
+      "ref": "layouts.md",
+      "section": "3. 主从模式 Master-Detail"
+    },
+    {
+      "key": "layout-tri-pane",
+      "kind": "layout",
+      "name": "三栏工作台",
+      "english": "Tri-pane",
+      "definition": "图标列 64 + 列 280 + 列 280 + 内容，三列各自独立滚动。",
+      "useWhen": "三个层级并列且互不从属：IM、IDE、大型配置台。",
+      "avoid": "把主从的右区再拆成两列就当三栏——三栏的本质是三列互不从属。",
+      "ref": "layouts.md",
+      "section": "4. 三栏工作台 Tri-pane"
+    },
+    {
+      "key": "layout-canvas",
+      "kind": "layout",
+      "name": "画布模式",
+      "english": "Canvas",
+      "definition": "空间位置即语义，节点可拖拽，连线由节点依赖派生，24px 网格背景。",
+      "useWhen": "对象间关系有空间含义：工作流、血缘、拓扑。",
+      "avoid": "只有 3 个节点（空间成本高于收益）；单独建边表（会出现有边没依赖的分裂状态）。",
+      "ref": "layouts.md",
+      "section": "5. 画布模式 Canvas"
+    },
+    {
+      "key": "layout-split",
+      "kind": "layout",
+      "name": "分栏对照",
+      "english": "Split",
+      "definition": "两屏并置 1:1，中间可拖分隔条，两屏必须同构。",
+      "useWhen": "必须同时看两边：diff、新旧对比、翻译。",
+      "avoid": "可以先后看的场景——那是浪费横向空间。",
+      "ref": "layouts.md",
+      "section": "6. 分栏对照 Split"
+    },
+    {
+      "key": "layout-board",
+      "kind": "layout",
+      "name": "看板模式",
+      "english": "Board",
+      "definition": "列 = 状态（280px 固定），卡片 = 对象，列内纵向滚、整板横向滚。",
+      "useWhen": "核心是状态流转：任务、审批、工单。",
+      "avoid": "列数超过 6（状态设计有问题）；跨列拖拽不给撤销（它通常带副作用）。",
+      "ref": "layouts.md",
+      "section": "7. 看板模式 Board"
+    },
+    {
+      "key": "layout-wizard",
+      "kind": "layout",
+      "name": "向导模式",
+      "english": "Wizard",
+      "definition": "步骤条 4–5 步 + 640px 单列表单居中 + 固定底部按钮。",
+      "useWhen": "首次配置、一次性创建、步骤之间有依赖。",
+      "avoid": "超过 5 步不分段；每一步不能回退或回退丢内容。",
+      "ref": "layouts.md",
+      "section": "8. 向导模式 Wizard"
+    },
+    {
+      "key": "layout-dashboard",
+      "kind": "layout",
+      "name": "仪表盘模式",
+      "english": "Dashboard",
+      "definition": "12 栅格，第一屏有一个占 8 栅格的主图，其余为配角。",
+      "useWhen": "看整体数字与趋势，不需要逐个操作。",
+      "avoid": "全是等大卡片（等于没有重点）；移动端不折叠（等于什么都没看）。",
+      "ref": "layouts.md",
+      "section": "9. 仪表盘模式 Dashboard"
+    },
+    {
+      "key": "layout-console",
+      "kind": "layout",
+      "name": "流式控制台",
+      "english": "Console",
+      "definition": "等宽 34px 行，时间戳 + 三档状态色，只在贴底时自动跟随。",
+      "useWhen": "输出是持续追加的日志或事件流：构建、运行日志、SSE。",
+      "avoid": "无条件滚到底（用户翻历史被拽回）；结构化表格数据用它。",
+      "ref": "layouts.md",
+      "section": "10. 流式控制台 Console"
+    },
+    {
+      "key": "layout-reader",
+      "kind": "layout",
+      "name": "阅读模式",
+      "english": "Reader",
+      "definition": "正文 680px、行高 1.65，右 200px 吸顶目录，代码按真实行号内联。",
+      "useWhen": "长文为主：Wiki、规则、帮助。",
+      "avoid": "代码抄副本进正文（三个月必分叉）；加阅读进度条（那是装饰）。",
+      "ref": "layouts.md",
+      "section": "11. 阅读模式 Reader"
+    },
+    {
+      "key": "page-rules",
+      "kind": "page",
+      "name": "规则页",
+      "english": "Rules Page",
+      "definition": "三区块：页面形态卡片网格 / 术语卡片网格 / 规则表格（按 severity 排序）。",
+      "useWhen": "要给项目装「规则」这一件，或改造已有的规范页。",
+      "avoid": "把形态和规则混成一个列表——形态是描述性共同语言，规则是规范性约束。",
+      "ref": "pages.md",
+      "section": "一、规则页"
+    },
+    {
+      "key": "page-components",
+      "kind": "page",
+      "name": "组件页",
+      "english": "Components Page",
+      "definition": "指标条（≤4 个数）+ 未登记告警条 + 卡片网格（真实渲染 + 变体×状态矩阵）。",
+      "useWhen": "要给项目装「组件」这一件：注册表 + 目录扫描的落地页。",
+      "avoid": "预览用截图（不会随代码改）；常驻告警条（等于背景噪音）。",
+      "ref": "pages.md",
+      "section": "二、组件页"
+    },
+    {
+      "key": "page-api-docs",
+      "kind": "page",
+      "name": "接口文档页",
+      "english": "API Docs Page",
+      "definition": "三段式：左分组 / 右详情（含踩坑段）/ 底部试调（显示当前身份与 scopes）。",
+      "useWhen": "要给项目装「接口文档」这一件，或替换掉裸 Swagger。",
+      "avoid": "手写接口清单；复述字段名（那是凑字数，该写默认值与副作用）。",
+      "ref": "pages.md",
+      "section": "三、接口文档页"
+    },
+    {
+      "key": "page-wiki",
+      "kind": "page",
+      "name": "Wiki 页",
+      "english": "Wiki Page",
+      "definition": "680px 正文 + 200px 吸顶目录 + 引用式内联（真实行号 + 路径角标）。",
+      "useWhen": "要给项目装「Wiki」这一件：直接挂 docs/wiki/*.md。",
+      "avoid": "把文档打进前端产物（改一句话要重新构建，于是没人改）。",
+      "ref": "pages.md",
+      "section": "四、Wiki 页"
+    },
+    {
+      "key": "voice",
+      "kind": "grammar",
+      "name": "措辞",
+      "english": "Voice",
+      "definition": "禁用词表、规则标题句式、aliases 与 avoid 的分工、正名唯一。",
+      "useWhen": "写规则标题、写术语的 avoid、评审时判断「这句话算不算说清楚了」。",
+      "avoid": "用「尽量/优化/注意」——出现即说明这条还没写完。",
+      "ref": "language.md",
+      "section": "三、写一条规则的句式"
+    },
+    {
+      "key": "styleguide",
+      "kind": "visual",
+      "name": "图鉴",
+      "english": "Styleguide",
+      "definition": "单文件零依赖：色板（深浅并排）、字号阶、间距、11 张形态骨架、4 张页面线框、措辞对照。",
+      "useWhen": "要向人展示「做完应该长什么样」，或对着一页讨论具体尺寸。",
+      "avoid": "把它拷进项目产物当主题页——它是参照物，不是产品页面。",
+      "ref": "styleguide.html"
+    }
+  ]
+}

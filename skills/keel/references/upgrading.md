@@ -81,7 +81,7 @@ Trae / WorkBuddy 走各自的上传入口，传新 zip 覆盖即可。
 | 变化 | 你要做什么 |
 |---|---|
 | `templates/devMode.ts` 删除 | 删掉 `keel/devMode.ts` 与所有 `isDev()` 调用，按 `visibility.md` 的三层重新落 |
-| `references/modes.md` → `visibility.md` | 改名 + 重写，不影响你的运行代码，只影响你读文档的路径 |
+| `references/modes.md` → `visibility.md` | 改名 + 重写，不影响你的运行代码，只影响你读文档的路径（`modes.md` 是 1.x 的旧文件名，当前包里已不存在，按 `visibility.md` 读） |
 | `console-check` 的 `MODE-01` → `CFG-01` | 若 CI 里按 ID 过滤输出，改这个 ID。检查逻辑与退出码语义未变 |
 | `console.config.json` 新增 `keelVersion` | 补 `"keelVersion": "2.2.1"` |
 | 页面里的模式角标 / 切换开关 | 删掉。迁移对照表在 `visibility.md` 末节 |
@@ -103,3 +103,8 @@ Trae / WorkBuddy 走各自的上传入口，传新 zip 覆盖即可。
 - ❌ **别让脚本自动改你的 `rules.json` / `components.json`** —— 那是项目事实，工具无权推断该留哪条、删哪条。
 - ❌ **别为了消掉 `VER-01` 把版本号改成最新却不实际迁移** —— 体检从此失效，等于自己把告警关了。
 - ❌ **别只看最新一节** —— 跨多个大版本时，中间每一节的破坏性变更都要过一遍，它们不会自动合并。
+
+## 相关阅读
+
+- [`adoption.md`](adoption.md) — `VER-01` 在日常体检里的位置
+- [`pillars.md`](pillars.md) — 升级时不要破坏的四条管道

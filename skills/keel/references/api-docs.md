@@ -120,3 +120,8 @@ Swagger UI 默认从 CDN 拉 JS/CSS。内网、离线、或 CDN 抖动时整页�
 - [ ] 主应用切深色，iframe 里的文档跟着变，没有白边
 - [ ] 断网/CDN 挂掉，文档页仍能打开（资源已自托管）
 - [ ] 无权限身份请求 `/docs` 返回 404/401，且 `/openapi.json` 同样挡住（不是前端看不见）
+
+## 相关阅读
+
+- [`pillars.md`](pillars.md) — 四件套总纲：为什么接口文档只能由代码生成
+- [`visibility.md`](visibility.md) — `/docs` 与 `/openapi.json` 该对谁可见
