@@ -8,8 +8,8 @@
   :root{
     --bg:#f6f7f6; --panel:#ffffff; --panel-2:#fbfbfa;
     --border:#e3e6e3; --border-soft:#eef0ee;
-    --text:#14171a; --text-2:#5b6470; --text-3:#8b949e;
-    --primary:#16885a; --primary-bg:#e9f6ef;
+    --text:#14171a; --text-2:#5b6470; --text-3:#6b727a;
+    --primary:#158055; --primary-bg:#e9f6ef; --on-primary:#ffffff;
     --warn:#9a5b00; --warn-bg:#fdf5e4;
     --danger:#b3261e; --danger-bg:#fdeceb;
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -19,8 +19,8 @@
   html[data-theme="dark"]{
     --bg:#12151a; --panel:#191d24; --panel-2:#1d222a;
     --border:#2a303b; --border-soft:#232830;
-    --text:#e7eaee; --text-2:#a2acba; --text-3:#78828f;
-    --primary:#4ad295; --primary-bg:#163022;
+    --text:#e7eaee; --text-2:#a2acba; --text-3:#808995;
+    --primary:#4ad295; --primary-bg:#163022; --on-primary:#12151a;
     --warn:#e0b34a; --warn-bg:#2b2517;
     --danger:#f2837c; --danger-bg:#2c1817;
   }
@@ -204,7 +204,10 @@
     <a href="#type">字号</a>
     <a href="#space">间距·圆角</a>
     <a href="#layouts">形态骨架</a>
+    <a href="#motion">动效</a>
     <a href="#pages">四页版式</a>
+    <a href="#surfaces">表面</a>
+    <a href="#contrast">对比度</a>
     <a href="#voice">措辞</a>
   </nav>
   <div class="spacer"></div>
@@ -219,7 +222,7 @@
       <p>组件库回答「按钮有几种状态」；这里回答「这个页面属于哪种形态、它必须叫什么、里面的数值只能取哪几档」。任何项目装上 keel 就拿到这一套，不需要重新发明布局。</p>
     </div>
     <div class="metrics">
-      <div class="metric"><div class="n">14</div><div class="l">语义色</div></div>
+      <div class="metric"><div class="n">15</div><div class="l">语义色</div></div>
       <div class="metric"><div class="n">6</div><div class="l">字号档</div></div>
       <div class="metric"><div class="n">11</div><div class="l">布局形态</div></div>
       <div class="metric"><div class="n">4</div><div class="l">页面版式</div></div>
@@ -228,7 +231,7 @@
 
   <!-- ============ 令牌 ============ -->
   <section id="tokens">
-    <div class="sec-h"><span class="idx">01</span><h2>语义色</h2><span class="cnt">14 · 深浅双套</span></div>
+    <div class="sec-h"><span class="idx">01</span><h2>语义色</h2><span class="cnt">15 · 深浅双套</span></div>
     <p class="sec-p">只有语义名，没有色阶。色阶会让人开始挑颜色；语义名逼人先回答「它承担什么职责」。左半是浅色值，右半是深色值，同一格并排看，才知道两套是不是同一套语言。</p>
     <div class="grid g4" id="swatches"></div>
   </section>
@@ -566,6 +569,96 @@
     </div>
   </section>
 
+  <section id="motion">
+    <div class="sec-h"><span class="idx">07</span><h2>动效</h2><span class="cnt">5 档时长 · 3 条缓动 · 11 个动词</span></div>
+    <p class="sec-p">只给数字的话，所有人都会写 <code>transition: all .2s</code>——<code>all</code> 不是动词，它只是「什么都变一下」。时长按用途分档：反馈要快要准，整块位移可以慢一点但必须可被打断。</p>
+
+    <div class="grid g2">
+      <div class="card">
+        <div class="bone-h"><b>五档时长</b><span class="en">按用途分，不按重要性分</span></div>
+        <dl class="kv">
+          <dt>instant · 90</dt><dd>按下、勾选——必须「立刻」的反馈</dd>
+          <dt>fast · 120</dt><dd>hover、focus、颜色与描边切换</dd>
+          <dt>base · 180</dt><dd>展开/收起、切换 tab、toast 进出</dd>
+          <dt>slow · 240</dt><dd>整块进入：沉浸切换、抽屉</dd>
+          <dt>slower · 320</dt><dd>大幅面板展开，且必须可打断</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <div class="bone-h"><b>三条缓动</b><span class="en">各管一类事</span></div>
+        <dl class="kv">
+          <dt>out</dt><dd><code>.2,.7,.3,1</code> 进入与展开，八成的场景</dd>
+          <dt>inout</dt><dd><code>.4,0,.2,1</code> 尺寸与位置的双向变化</dd>
+          <dt>spring</dt><dd><code>.34,1.56,.64,1</code> 只给徽标、指示条</dd>
+        </dl>
+        <p class="sec-p" style="margin:12px 0 0">反馈类不超过 240ms。等待感一旦出现，动效就从「解释变化」变成「妨碍操作」。<strong>spring 不是高级感，是有弹性</strong>——面板用它会像果冻。</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="bone-h"><b>十一个动词</b><span class="en">只有三个可以循环</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
+        <span class="tag">抬升 4px</span>
+        <span class="tag">歪头 5°</span>
+        <span class="tag">下沉 1px</span>
+        <span class="tag">平滑展开</span>
+        <span class="tag">逐项入场 40ms</span>
+        <span class="tag">呼吸<span class="en"> · 可循环</span></span>
+        <span class="tag">骨架扫光<span class="en"> · 可循环</span></span>
+        <span class="tag">光圈 3px</span>
+        <span class="tag">旋转光圈 5s<span class="en"> · 可循环</span></span>
+        <span class="tag">选中涟漪</span>
+        <span class="tag">点击涟漪</span>
+      </div>
+      <p class="sec-p" style="margin:12px 0 0">能循环的只有三种，因为只有它们表达「还在继续」。其余循环都会被读成「还在加载」。<code>prefers-reduced-motion</code> 命中时降为 <strong>0ms</strong>，不是降到 50ms——半速动画对前庭敏感的人仍然难受。</p>
+    </div>
+  </section>
+
+  <section id="surfaces">
+    <div class="sec-h"><span class="idx">08</span><h2>表面与材质</h2><span class="cnt">3 层 · 不用玻璃</span></div>
+    <p class="sec-p">层级靠「上浮」，不靠「加深」。三层之外还想区分，就加留白与描边——不要造第四层，用户只分辨得出两三层。</p>
+
+    <div class="grid g2">
+      <div class="card">
+        <div class="bone-h"><b>三层</b><span class="en">bg / panel / panel-2</span></div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px;margin-top:6px">
+          <div style="font-size:11px;color:var(--text-3);margin-bottom:8px">bg · 应用画布</div>
+          <div style="background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px">
+            <div style="font-size:11px;color:var(--text-3);margin-bottom:8px">panel · 卡片与栏面</div>
+            <div style="background:var(--panel-2);border:1px solid var(--border-soft);border-radius:7px;padding:10px;font-size:12px;color:var(--text-2)">panel-2 · 表头、hover 底、内嵌块</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="bone-h"><b>四条禁项</b><span class="en">每条都有具体后果</span></div>
+        <dl class="kv">
+          <dt class="bad">玻璃态</dt><dd>低端机与长列表掉帧；模糊后的背景明度不可控，<code>contrast</code> 那套计算全部失效；语义上它在说「这层是临时的」</dd>
+          <dt class="bad">界面渐变</dt><dd>品牌渐变只给 logo 与口号。界面里的渐变会让同一块内容在不同位置不同色</dd>
+          <dt class="bad">静态卡加阴影</dt><dd>阴影表示「随时会消失」。静态卡片用 border</dd>
+          <dt class="bad">框里套框</dt><dd>带前后缀的输入框，内层 input 不该再有自己的边框与背景；聚焦光晕只画一次</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="contrast">
+    <div class="sec-h"><span class="idx">09</span><h2>对比度</h2><span class="cnt">实测值 · AA 4.5</span></div>
+    <p class="sec-p">品牌色不等于可读色。色块可以低对比——面积大、旁边还有字兜底；正文与链接必须过 4.5:1。所以同一色相常常要两个明度：一个画块，一个写字。<strong>下面的数字是实算的，用例里也实算一遍</strong>——改色不改数，测试会红。</p>
+
+    <div class="card">
+      <table>
+        <tr><th style="width:220px">组合</th><th style="width:120px">浅色</th><th style="width:120px">深色</th><th>说明</th></tr>
+        <tr><td>text / bg</td><td class="yes">16.75</td><td class="yes">15.16</td><td>正文与标题</td></tr>
+        <tr><td>text-2 / bg</td><td class="yes">5.58</td><td class="yes">7.97</td><td>次要文字</td></tr>
+        <tr><td>text-3 / panel-2</td><td class="yes">4.70</td><td class="yes">4.51</td><td>单位、路径、时间戳——小字也是正文</td></tr>
+        <tr><td>on-primary / primary</td><td class="yes">4.94</td><td class="yes">9.53</td><td>主色上的字：浅色配白，深色配近黑</td></tr>
+        <tr><td>danger / danger-bg</td><td class="yes">5.72</td><td class="yes">6.65</td><td>危险提示</td></tr>
+        <tr><td>warn / warn-bg</td><td class="yes">5.00</td><td class="yes">7.77</td><td>警告提示</td></tr>
+      </table>
+      <p class="sec-p" style="margin:12px 0 0">在深色主题下最容易翻车的是主按钮：主色越亮越好看，白字就越看不见——<code>#4ad295</code> 上压白字只有 <strong>1.92:1</strong>。所以要 <code>on-primary</code> 这一档。</p>
+    </div>
+  </section>
+
 </main>
 
 <footer>Keel · 设计语言 v1 · 随技能分发，任何项目装上即可取用 · MIT</footer>
@@ -580,9 +673,10 @@ var COLORS = [
   ["border-soft","#eef0ee","#232830", "#5b6470", "#a2acba", "同层分隔：列表行、分节线"],
   ["text",      "#14171a", "#e7eaee", "#f6f7f6", "#12151a", "正文与标题"],
   ["text-2",    "#5b6470", "#a2acba", "#f6f7f6", "#12151a", "次要文字：说明、字段值"],
-  ["text-3",    "#8b949e", "#78828f", "#f6f7f6", "#12151a", "辅助文字：单位、路径、时间戳"],
-  ["primary",   "#16885a", "#4ad295", "#ffffff", "#12151a", "主按钮、选中态、链接"],
-  ["primary-bg","#e9f6ef", "#163022", "#16885a", "#4ad295", "主色浅底：选中行、徽标"],
+  ["text-3",    "#6b727a", "#808995", "#f6f7f6", "#12151a", "辅助文字：单位、路径、时间戳"],
+  ["primary",   "#158055", "#4ad295", "#ffffff", "#12151a", "主按钮、选中态、链接"],
+  ["on-primary","#ffffff", "#12151a", "#14171a", "#e7eaee", "主色上的文字：浅色配白，深色配近黑"],
+  ["primary-bg","#e9f6ef", "#163022", "#158055", "#4ad295", "主色浅底：选中行、徽标"],
   ["warn",      "#9a5b00", "#e0b34a", "#ffffff", "#12151a", "需要注意但不阻断"],
   ["warn-bg",   "#fdf5e4", "#2b2517", "#9a5b00", "#e0b34a", "警告浅底"],
   ["danger",    "#b3261e", "#f2837c", "#ffffff", "#12151a", "阻断或已损坏"],

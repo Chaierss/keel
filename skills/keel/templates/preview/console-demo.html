@@ -13,8 +13,9 @@
     --border-soft: #eef0ee;
     --text: #14171a;
     --text-2: #5b6470;
-    --text-3: #8b949e;
-    --primary: #16885a;
+    --text-3: #6b727a;
+    --primary: #158055;
+    --on-primary: #ffffff;
     --primary-bg: #e9f6ef;
     --warn: #9a5b00;
     --warn-bg: #fdf5e4;
@@ -32,8 +33,9 @@
     --border-soft: #232830;
     --text: #e7eaee;
     --text-2: #a2acba;
-    --text-3: #78828f;
+    --text-3: #808995;
     --primary: #4ad295;
+    --on-primary: #12151a;
     --primary-bg: #16302250;
     --warn: #e0b34a;
     --warn-bg: #2b2517;
@@ -202,7 +204,7 @@
 
   .btn {
     all: unset; cursor: pointer; font-size: 13px; padding: 5px 13px; border-radius: 7px;
-    background: var(--primary); color: #fff; font-weight: 500;
+    background: var(--primary); color: var(--on-primary); font-weight: 500;
   }
   html[data-theme="dark"] .btn { color: #05130c; }
   .btn.sec { background: transparent; color: var(--text-2); border: 1px solid var(--border); }
@@ -278,7 +280,7 @@
     padding: 8px 10px; border: 1px dashed var(--border); border-radius: 8px;
     font-size: 11.5px; color: var(--text-3);
   }
-  .tryit .go { all: unset; cursor: pointer; margin-left: auto; padding: 3px 12px; border-radius: 6px; background: var(--primary); color: #fff; font-size: 11.5px; }
+  .tryit .go { all: unset; cursor: pointer; margin-left: auto; padding: 3px 12px; border-radius: 6px; background: var(--primary); color: var(--on-primary); font-size: 11.5px; }
   html[data-theme="dark"] .tryit .go { color: #05130c; }
   .api {
     display: flex; align-items: center; gap: 12px; padding: 11px 14px;

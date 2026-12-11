@@ -1,5 +1,5 @@
 {
-  "$comment": "设计库索引。agent 不要通读四份文档——按 kind 取一条，只读它 ref 指向的那一节（section）。这也是这套库能装进上下文预算的原因：18 条索引 ≈ 1.5KB，按需才展开。",
+  "$comment": "设计库索引。agent 不要通读四份文档——按 kind 取一条，只读它 ref 指向的那一节（section）。这也是这套库能装进上下文预算的原因：22 条索引 ≈ 2KB，按需才展开。",
   "version": 1,
   "name": "keel-design",
   "entryPoint": "README.md",
@@ -8,6 +8,8 @@
     "grammar": "语言规则：怎么命名、怎么写一条术语或规则",
     "layout": "布局骨架：选型与图纸",
     "page": "四件套某一页的信息架构",
+    "motion": "动效：时长、缓动与动词表",
+    "material": "表面与材质：层、边框、禁项",
     "visual": "可视图鉴，只读参照，不进项目产物"
   },
   "entries": [
@@ -16,7 +18,7 @@
       "kind": "source",
       "name": "设计令牌",
       "english": "Design Tokens",
-      "definition": "语义色 14 档、字号 6 档、间距 11 档、圆角 5 档、布局常量、动效与阴影，深浅双套。",
+      "definition": "语义色 15 档（含 on-primary）、字号 6 档、间距 11 档、圆角 5 档、布局常量、对比度实测、五档动效、材质规则，深浅双套。",
       "useWhen": "要写项目的 CSS 变量 / theme / tailwind 配置；规则 V-01/V-02 说「只用令牌」时，令牌清单就是它。",
       "avoid": "不要在这里加品牌色阶（brand-50/100）。色阶会让人开始挑颜色。",
       "ref": "tokens.json"
@@ -30,6 +32,26 @@
       "useWhen": "要写项目 rules.json 里的 pageModes / terms / rules；要判断一条规则算不算写完。",
       "avoid": "不要把 aliases 和 avoid 混用——前者是翻译，后者是拦截。",
       "ref": "language.md"
+    },
+    {
+      "key": "motion",
+      "kind": "motion",
+      "name": "动效语言",
+      "english": "Motion",
+      "definition": "五档时长、三条缓动、位移与节奏常量，外加十一个带名字的动词：抬升 / 歪头 / 下沉 / 平滑展开 / 逐项入场 / 呼吸 / 骨架扫光 / 光圈 / 旋转光圈 / 选中涟漪 / 点击涟漪。",
+      "useWhen": "要给某个状态变化加动效；或评审时回答「这一下该多长、能不能循环、被系统要求减少动效时怎么办」。",
+      "avoid": "不要用 `transition: all`——那不是动词，只是「什么都变一下」；不要靠循环动效表达「重要」，循环只表示「还在继续」。",
+      "ref": "motion.md"
+    },
+    {
+      "key": "surfaces",
+      "kind": "material",
+      "name": "表面与材质",
+      "english": "Surfaces",
+      "definition": "三层表面（bg / panel / panel-2）、边框优先于阴影、禁玻璃态与界面渐变、输入框不套框、零值不是空值。",
+      "useWhen": "要决定一块内容用哪层底色、要不要阴影或模糊；或排查「看着是两个框」的输入框、autofill 变黄、深色下浮层糊在一起。",
+      "avoid": "不要发明第四层表面；不要用 `backdrop-filter`；不要拿渐变当界面背景；不要给静态卡片加阴影。",
+      "ref": "surfaces.md"
     },
     {
       "key": "layout-focus",

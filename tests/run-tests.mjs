@@ -887,6 +887,54 @@ test('design: 令牌两套齐全且不带 alpha', () => {
   }
 })
 
+test('design: 正文类对比度实算 ≥ 4.5（改色不改数字也会红）', () => {
+  const tokens = readJsonFile(join(DESIGN, 'tokens.json'))
+  const lum = (hex) => {
+    const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+  }
+  const ratio = (a, b) => {
+    const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m)
+    return (x + 0.05) / (y + 0.05)
+  }
+  const t = tokens.color.tokens
+  // 这三档装的全是信息：正文、说明、单位与路径。小字也是正文，也要过 4.5。
+  // on-primary 单独守：深色主题的主色是亮绿，配白字只有 1.92:1，等于没有字。
+  const pairs = [
+    ['text', 'bg'], ['text', 'panel'],
+    ['text-2', 'bg'], ['text-2', 'panel'],
+    ['text-3', 'bg'], ['text-3', 'panel'], ['text-3', 'panel-2'],
+    ['on-primary', 'primary'],
+    ['danger', 'danger-bg'], ['warn', 'warn-bg'],
+  ]
+  for (const theme of tokens.themes.keys) {
+    for (const [fg, bg] of pairs) {
+      assert.ok(t[fg] && t[bg], `令牌缺 ${fg} 或 ${bg}`)
+      const r = ratio(t[fg][theme], t[bg][theme])
+      assert.ok(r >= 4.5, `${fg} / ${bg}（${theme}）对比度 ${r.toFixed(2)}:1，低于 AA 4.5`)
+    }
+  }
+})
+
+test('design: 动效五档时长 + 三条缓动，且都带使用场景', () => {
+  const { motion } = readJsonFile(join(DESIGN, 'tokens.json'))
+  const durations = Object.entries(motion.duration)
+  assert.equal(durations.length, 5, `时长必须 5 档，实际 ${durations.length}`)
+  const ms = durations.map(([, v]) => parseInt(v, 10))
+  assert.deepEqual(ms, [...ms].sort((a, b) => a - b), `时长未按升序：${ms.join(' > ')}`)
+  for (const [k, v] of durations) {
+    assert.match(v, /^\d+ms$/, `${k} 必须是 ms，实际 ${v}`)
+    assert.ok(motion.usage[k], `${k} 没有写用在哪`)
+  }
+  for (const e of ['out', 'inout', 'spring']) {
+    assert.match(motion.easing[e] || '', /^cubic-bezier\(/, `缓动缺 ${e}`)
+  }
+  for (const k of ['lift', 'rise', 'press', 'cardLift', 'tilt']) {
+    assert.equal(typeof motion.shift[k], 'number', `位移常量缺 ${k}`)
+  }
+})
+
 test('design: 图鉴展示的色值与令牌逐条一致', () => {
   const tokens = readJsonFile(join(DESIGN, 'tokens.json'))
   const html = readFileSync(join(DESIGN, 'styleguide.html'), 'utf8')
@@ -902,7 +950,7 @@ test('design: 图鉴展示的色值与令牌逐条一致', () => {
 })
 
 test('design: 资产齐全且不夹带可执行脚本', () => {
-  for (const file of ['README.md', 'index.json', 'tokens.json', 'language.md', 'layouts.md', 'pages.md', 'styleguide.html']) {
+  for (const file of ['README.md', 'index.json', 'tokens.json', 'language.md', 'layouts.md', 'pages.md', 'motion.md', 'surfaces.md', 'styleguide.html']) {
     assert.ok(existsSync(join(DESIGN, file)), `缺文件：design/${file}`)
   }
   const scripts = readdirSync(DESIGN).filter((f) => /\.(mjs|js|cjs|sh|ps1|bat)$/i.test(f))

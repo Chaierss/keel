@@ -26,7 +26,7 @@
 
 差别值得先看清楚，但别学那个开关：真实项目里让它们消失的是构建期剔除和服务端鉴权。**2.0 正是因此删掉了「开发模式 / 线上模式」**，理由写在 [`references/visibility.md`](references/visibility.md)。
 
-想看**做成什么样**（而不是「怎么做」）→ [在线图鉴](https://chaierss.github.io/keel/skills/keel/design/styleguide.html)，或打开 [`design/styleguide.html`](design/styleguide.html)：语义色深浅并排、6 档字号、11 种形态骨架、四页线框、措辞对照。
+想看**做成什么样**（而不是「怎么做」）→ [在线图鉴](https://chaierss.github.io/keel/skills/keel/design/styleguide.html)，或打开 [`design/styleguide.html`](design/styleguide.html)：语义色深浅并排、6 档字号、11 种形态骨架、四页线框、动效动词表、表面层与对比度实测、措辞对照。
 
 ## 安装
 
@@ -48,7 +48,7 @@ npx skills add Chaierss/keel -g
 |---|---|
 | `SKILL.md` | 入口。开荒 + 五步落地、四件套判据、七条铁律、上线门禁 |
 | `references/` | 14 篇：开荒、可见性边界、四件套总纲、优雅原则、形态词汇表（11 布局 + 9 交互）、逐页实现、漏洞预检、升级迁移、15 分钟最小版、和现成方案的边界 |
-| `design/` | 设计语言：`tokens.json`（14 语义色 / 6 档字号 / 间距 / 圆角，深浅双套）、`layouts.md`（11 种形态骨架）、`pages.md`（四页版式）、`language.md`（命名与措辞）、`index.json`（按场景取用）、`styleguide.html`（单文件图鉴）。**不拷进项目**，直接读这一份 |
+| `design/` | 设计语言：`tokens.json`（15 语义色 / 6 档字号 / 间距 / 圆角 / 对比度实测 / 五档动效，深浅双套）、`layouts.md`（11 种形态骨架）、`pages.md`（四页版式）、`language.md`（命名与措辞）、`motion.md`（动效动词表）、`surfaces.md`（表面与材质）、`index.json`（按场景取用）、`styleguide.html`（单文件图鉴）。**不拷进项目**，直接读这一份 |
 | `templates/` | 可直接拷进项目的 `AGENTS.md` / `structure.json` / `project.json` / `rules.json` / `components.json` / `wiki.json` / `wiki/` 五篇 / 设置页外壳 |
 | `scripts/` | `console-check.mjs`（四件套 + 目录 + 项目章程，19 项）、`preflight-scan.mjs`（上线前漏洞扫描，17 条规则） |
 
