@@ -34,6 +34,16 @@ design-system  component-registry  documentation  developer-tools  preflight  co
 
 > 这一步很多人跳过，结果是分享到任何地方都显示 GitHub 默认灰图。**它是所有转发场景的唯一视觉。**
 
+**已设置**（2026-12-11），线上图可在这里核对：
+`gh api graphql -f query='{repository(owner:"Chaierss",name:"keel"){usesCustomOpenGraphImage openGraphImageUrl}}'`
+
+两点说清楚，免得反复折腾：
+
+- **GitHub 没有写这个图的接口。** GraphQL 只能读 `usesCustomOpenGraphImage` / `openGraphImageUrl`，写不了；
+  REST 的 `PATCH /repos/{owner}/{repo}` 也不接受图片字段。要换图只能人点一次，跟换头像一样。
+- **它不在发版清单里。** 只有「图片本身变了」才需要重传。演示页从 2.3.2 起不再写版本号，
+  `social-preview.png` 因此跨版本稳定——发版不需要碰它。
+
 **仓库简介（中文版，发国内平台时用）**
 
 ```

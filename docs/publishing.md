@@ -47,6 +47,7 @@ keel/
   现成的文案在 [launch.md](launch.md)，直接粘。
 - **Social preview 图**：1280×640，用 [`docs/assets/social-preview.png`](docs/assets/social-preview.png)，上传位置在
   Settings → General → Social preview。**跳过这步，所有转发场景都显示 GitHub 默认灰图。**
+  已设置（2026-12-11）；**只在换图时重传，发版不涉及**——GitHub 没有写这个图的接口，只能人点。
 - **Releases**：只放变更说明，**不挂 zip**。装技能走仓库，多挂一个压缩包只会让人以为必须下载它。
   正文由 `.github/workflows/release.yml` 调 `tools/release-notes.mjs` 从 `CHANGELOG.md` 生成，推 tag 即完成。
 - **README 首屏**：一句话定位 + "30 秒演示" + 安装命令。**不要以"背景与动机"开头**。
